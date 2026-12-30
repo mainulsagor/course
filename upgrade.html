@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+</head>
+<body class="eu-page">
+<div class="eu-wrap" style="max-width:720px">
+  <h1>Buy a package</h1>
+  <p id="state" role="status"></p>
+  <form class="eu-panel" id="pay" hidden>
+    <label for="plan">Plan</label><select id="plan"></select>
+    <label for="method">Pay with</label><select id="method"></select>
+    <p><b id="send"></b></p><p class="eu-note" id="help"></p>
+    <label for="sender">The number you paid from</label><input type="tel" id="sender" required maxlength="20" placeholder="01XXXXXXXXX">
+    <label for="trx">Transaction ID (TrxID)</label><input type="text" id="trx" required minlength="6" maxlength="40" autocapitalize="characters">
+    <p><button class="eu-btn">Submit payment</button></p><p class="eu-error" id="msg" role="alert"></p>
+  </form>
+  <div class="eu-panel"><h2>My payments</h2><div class="eu-table"><table id="mine"></table></div></div>
+</div>
+<script>
+addEventListener('eu-ready',function(){
+  var $=function(i){return document.getElementById(i)}, p=EU.plugin('pay'), plans=(p&&p.plans)||[];
+  function option(sel,value,text){var o=EU_el('option','',text); o.value=value; $(sel).appendChild(o)}
+  plans.forEach(function(x){option('plan',x.id,x.name+' · ৳'+x.price+' · '+x.days+' days')});
+  var want=new URLSearchParams(location.search).get('plan'); if(plans.some(function(x){return x.id===want})) $('plan').value=want;
+  if(p&&p.bkash) option('method','bkash','bKash'); if(p&&p.nagad) option('method','nagad','Nagad');
+  function how(){var x=plans.find(function(y){return y.id===$('plan').value}); if(x&&$('method').value) $('send').textContent='Send ৳'+x.price+' to '+p[$('method').value]+' ('+($('method').value==='bkash'?'bKash':'Nagad')+'), then fill in below.'}
+  $('plan').onchange=$('method').onchange=how; how();
+  if(p) $('help').textContent=p.help||'';
+  $('pay').hidden=!(plans.length&&$('method').options.length);
+  if($('pay').hidden) $('state').textContent='Payments are not open right now.';
+  async function mine(){
+    var t=$('mine'); t.textContent='';
+    function row(c,tag){var tr=EU_el('tr'); c.forEach(function(v){var d=EU_el(tag||'td'); d.textContent=v; tr.appendChild(d)}); t.appendChild(tr)}
+    var list=await EU.myPayments();
+    if(!list.length) return row(['No payments yet.']);
+    row(['Date','Plan','TrxID','Status'],'th');
+    list.forEach(function(r){row([new Date(r.created_at).toLocaleDateString(), r.plan_name, r.trx_id, r.status+(r.expires_at?' until '+new Date(r.expires_at).toLocaleDateString():'')])});
+    if(EU.premium) $('state').textContent='Your paid access is active.';
+  }
+  $('pay').onsubmit=async function(e){
+    e.preventDefault(); var b=this.querySelector('button'); b.disabled=true; $('msg').textContent='';
+    try{ await EU.addPayment({plan_id:$('plan').value,method:$('method').value,sender:$('sender').value.trim(),trx_id:$('trx').value.trim().toUpperCase()}); this.reset(); how(); $('state').textContent='Received. Access opens after the admin checks your payment.'; await mine(); }
+    catch(err){ $('msg').textContent=/duplicate|unique/i.test(err.message)?'This Transaction ID was already used.':err.message; }
+    b.disabled=false;
+  };
+  mine().catch(function(e){$('state').textContent=e.message});
+});
+</script>
+</body>
+</html>

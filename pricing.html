@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script src="js/cms.js"></script>
+<script src="js/courses.js"></script>
+</head>
+<body class="eu-page">
+<div data-zone>
+<div data-block="banner" class="eu-banner eu-par-box">
+  <img data-img="banner" class="eu-par" style="top:0;height:100%" src="images/ancient-map.jpg" alt="">
+  <div><h1 data-edit="title">Packages</h1><p data-edit="intro">Choose the package that fits your preparation.</p></div>
+</div>
+<div data-block="main" class="eu-wrap"><div class="plan-grid" id="plans"></div></div>
+<div data-block="how" class="eu-wrap"><h2 data-edit="howTitle">How to join</h2><p data-edit="howText">1. Register free. 2. Choose a package and pay with bKash or Nagad. 3. Send the Transaction ID. 4. Your courses open after we check the payment.</p></div>
+</div>
+<script>addEventListener('eu-ready',function(){EU_planCards(document.getElementById('plans'))});</script>
+</body>
+</html>

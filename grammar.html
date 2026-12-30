@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar | Eudaimonia</title>
+<meta name="description" content="Short grammar drills with explanations.">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script src="js/cms.js"></script>
+<script defer src="js/parallax.js"></script>
+</head>
+<body class="eu-page">
+<div data-zone>
+<div data-block="banner" class="eu-banner eu-par-box">
+  <img data-img="banner" class="eu-par" data-speed="0.25" src="images/greek-philosophy.jpg" alt="" style="object-position:center 30%">
+  <div><h1 data-edit="title">Grammar</h1><p data-edit="intro">Three short drills. Pick one, answer, and read why.</p></div>
+</div>
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.tabs button{font:400 20px var(--display);padding:10px 18px;background:var(--paper);border:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--lapis);color:var(--gold-hi);border-color:var(--lapis)}
+fieldset{border:0;border-bottom:1px solid var(--line);padding:0 0 20px;margin:0 0 20px}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.eu-page fieldset label{display:flex;gap:10px;font-weight:400;margin:4px 0;padding:6px 10px;cursor:pointer}
+.eu-page fieldset label.ok{background:#e7efdc;color:#33431b}.eu-page fieldset label.no{background:#f6e1e3;color:var(--madder)}
+.why{margin:8px 0 0;color:var(--muted)}
+</style>
+<div data-block="main" class="eu-wrap" style="max-width:760px">
+<div class="tabs" id="tabs"></div>
+<form class="eu-panel" id="drill"></form>
+</div>
+</div>
+<script>
+var SETS={"Subjunctive and verbs": [["The committee insists that he ___ present.", ["is", "be", "was"], 1, "After insist, demand, suggest or recommend + that, use the base verb."], ["If I ___ you, I would accept the offer.", ["were", "am", "be"], 0, "Unreal present conditions take \"were\" for every subject."], ["It is essential that every candidate ___ on time.", ["arrives", "arrive", "arrived"], 1, "\"It is essential that\" takes the base verb, with no -s."], ["I wish I ___ harder last year.", ["studied", "had studied", "have studied"], 1, "A wish about the past takes the past perfect."], ["It's high time we ___ home.", ["go", "went", "will go"], 1, "\"It's high time\" + subject takes the past form."]], "Phrasal verbs": [["The meeting was ___ until Friday because of the strike.", ["put off", "put out", "put up"], 0, "Put off means postpone."], ["She takes ___ her mother; they are both patient.", ["up", "after", "over"], 1, "Take after means resemble an older relative."], ["We have run ___ of time.", ["off", "out", "over"], 1, "Run out of means have none left."], ["He cannot put ___ with the noise any longer.", ["on", "up", "in"], 1, "Put up with means tolerate."], ["The police are looking ___ the matter.", ["into", "after", "up"], 0, "Look into means investigate."]], "Articles and determiners": [["He is ___ honest man.", ["a", "an", "the"], 1, "Honest begins with a vowel sound because the h is silent."], ["She studies at ___ university in Dhaka.", ["a", "an", "the"], 0, "University begins with a \"you\" sound, so use \"a\"."], ["___ Padma is a major river of Bangladesh.", ["A", "The", "No article"], 1, "Names of rivers take \"the\"."], ["There is ___ water left, so we must buy some.", ["little", "a little", "few"], 0, "Little means almost none. A little means some."], ["___ gold is a precious metal.", ["The", "A", "No article"], 2, "A material spoken of in general takes no article."]]};
+(function(){
+  var tabs=document.getElementById('tabs'), form=document.getElementById('drill'), name;
+  function open(n){
+    name=n; form.innerHTML='';
+    Array.from(tabs.children).forEach(function(b){b.setAttribute('aria-pressed',b.textContent===n)});
+    SETS[n].forEach(function(q,i){
+      var f=document.createElement('fieldset'), l=document.createElement('legend'); l.textContent=(i+1)+'. '+q[0]; f.appendChild(l);
+      q[1].forEach(function(o,j){
+        var lab=document.createElement('label'), r=document.createElement('input'); r.type='radio'; r.name='q'+i; r.value=j;
+        lab.append(r,document.createTextNode(o)); f.appendChild(lab);
+      });
+      form.appendChild(f);
+    });
+    var b=document.createElement('button'); b.className='eu-btn'; b.textContent='Check answers';
+    var res=document.createElement('p'); res.id='result'; res.setAttribute('role','status');
+    form.append(b,res);
+  }
+  form.onsubmit=function(e){
+    e.preventDefault(); var score=0;
+    form.querySelectorAll('fieldset').forEach(function(f,i){
+      var q=SETS[name][i], labs=f.querySelectorAll('label'), pick=f.querySelector('input:checked');
+      labs.forEach(function(l){l.className=''});
+      labs[q[2]].className='ok';
+      if(pick){ if(+pick.value===q[2]) score++; else labs[+pick.value].className='no'; }
+      var w=f.querySelector('.why')||f.appendChild(document.createElement('p')); w.className='why'; w.textContent=q[3];
+    });
+    document.getElementById('result').textContent='Your score: '+score+' of '+SETS[name].length;
+  };
+  Object.keys(SETS).forEach(function(n){var b=document.createElement('button'); b.type='button'; b.textContent=n; b.onclick=function(){open(n)}; tabs.appendChild(b)});
+  open(Object.keys(SETS)[0]);
+})();
+</script>
+</body>
+</html>

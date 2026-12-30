@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script src="js/cms.js"></script>
+<script src="js/courses.js"></script>
+</head>
+<body class="eu-page">
+<div class="eu-wrap">
+  <div id="head"></div>
+  <div class="co-layout">
+    <div class="eu-panel" id="player"></div>
+    <div class="eu-panel"><h2>Lessons</h2><p id="done" class="eu-note"></p><div id="list"></div></div>
+  </div>
+</div>
+<script>
+addEventListener('eu-ready',async function(){
+  var $=function(i){return document.getElementById(i)}, q=new URLSearchParams(location.search);
+  var c=EU.courses().find(function(x){return x.id===q.get('id')&&(!x.draft||EU.isAdmin())});
+  if(!c){ $('head').textContent='This course was not found.'; document.querySelector('.co-layout').hidden=true; return; }
+  document.title=c.title;
+  $('head').append(EU_el('h1','',c.title),EU_el('p','',c.summary||''));
+  var owns=EU.ownsCourse(c), progress={}, current;
+  if(EU.user) try{ progress=(await EU.getData('progress'))||{}; }catch(e){}
+  if(!owns){ var buy=EU_el('a','eu-btn',c.free?'Register free to start':'See packages to unlock'); buy.href=c.free?'login.html?register=1&next='+encodeURIComponent('course.html?id='+c.id):'pricing.html'; $('head').appendChild(buy); }
+  function youtube(u){ var m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m&&m[1]; }
+  function draw(){
+    var box=$('list'); box.textContent='';
+    var finished=(progress[c.id]||[]);
+    c.lessons.forEach(function(l,i){
+      var open_=owns||l.free, b=EU_el('button','co-lesson',(finished.indexOf(l.id)>=0?'✓ ':open_?'▶ ':'🔒 ')+(i+1)+'. '+l.title);
+      b.type='button'; if(l.free&&!owns) b.appendChild(EU_el('span','co-tag','Free preview')); if(l===current) b.setAttribute('aria-current','true');
+      b.onclick=function(){play(l)}; box.appendChild(b);
+    });
+    var n=c.lessons.filter(function(l){return finished.indexOf(l.id)>=0}).length;
+    $('done').textContent=EU.user?n+' of '+c.lessons.length+' completed':'';
+  }
+  async function play(l){
+    current=l; draw(); var box=$('player'); box.textContent='Loading';
+    var d; try{ d=await EU.lesson(c.id,l.id); }catch(e){ box.textContent=e.message; return; }
+    if(current!==l) return;
+    box.textContent=''; box.appendChild(EU_el('h2','',l.title));
+    if(!d){ box.appendChild(EU_el('p','','This lesson is locked.')); var a=EU_el('a','eu-btn','See packages'); a.href='pricing.html'; box.appendChild(a); return; }
+    var v=youtube(d.video);
+    if(v){ var f=EU_el('iframe','co-video'); f.src='https://www.youtube-nocookie.com/embed/'+v; f.allowFullscreen=true; f.title=l.title; box.appendChild(f); }
+    if(d.text) box.appendChild(EU_el('p','co-text',d.text));
+    if(d.link){ var go=EU_el('a','eu-btn','Open lesson'); go.href=EU_safeUrl(d.link); box.appendChild(go); }
+    if(EU.user){
+      var done=EU_el('button','eu-small','Mark as completed'); done.type='button'; done.style.marginLeft='8px';
+      done.onclick=async function(){ var a=progress[c.id]||[]; if(a.indexOf(l.id)<0) a.push(l.id); progress[c.id]=a; try{ await EU.setData('progress',progress); draw(); }catch(e){ alert(e.message); } };
+      box.appendChild(done);
+    }
+  }
+  draw(); if(c.lessons.length) play(c.lessons[0]);
+});
+</script>
+</body>
+</html>

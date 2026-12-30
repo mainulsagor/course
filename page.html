@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script src="js/cms.js"></script>
+</head>
+<body class="eu-page">
+<div class="eu-wrap cms-page" data-zone></div>
+<script>
+addEventListener('eu-ready',function(){
+  var id=new URLSearchParams(location.search).get('id'), row=EU.row('page:'+id);
+  if(row){ document.title=row.data.title; return; }
+  if(!EU.user) return location.replace('login.html?members=1&next='+encodeURIComponent('page.html?id='+id));
+  document.querySelector('[data-zone]').textContent='This page was not found. It may have been removed.';
+});
+</script>
+</body>
+</html>

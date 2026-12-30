@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily quiz | Eudaimonia</title>
+<meta name="description" content="One vocabulary test for each of 100 days.">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script src="js/cms.js"></script>
+<script defer src="js/parallax.js"></script>
+</head>
+<body class="eu-page">
+<div data-zone>
+<div data-block="banner" class="eu-banner eu-par-box">
+  <img data-img="banner" class="eu-par" data-speed="0.25" src="images/ancient-scrolls.jpg" alt="" style="object-position:center">
+  <div><h1 data-edit="title">Daily quiz</h1><p data-edit="intro">One vocabulary test for each of 100 days.</p></div>
+</div>
+<div data-block="main" class="eu-wrap">
+<h2>Ready now</h2><div class="eu-ready" id="ready"></div>
+<h2>All 100</h2><p class="eu-note">Dashed boxes have no file yet.</p><div class="eu-tiles" id="all"></div>
+</div>
+</div>
+<script>
+addEventListener('eu-ready',function(){
+  var up={}; EU.items.forEach(function(i){if(i.kind==='day')up[i.number]=i});
+  var have=EU_CONFIG.days.filter(function(n){return !EU.isRemoved('day:'+n)}).concat(Object.keys(up).map(Number)).filter(function(n,i,a){return a.indexOf(n)===i}).sort(function(a,b){return a-b});
+  function tile(n,ok){
+    var t=document.createElement(ok?'a':'div'); t.className='eu-tile';
+    t.append(EU_el('span','','Day'),EU_el('b','',String(n)),EU_el('span','',ok?'Start quiz':'Not yet'));
+    if(!ok) return t;
+    var it=up[n];
+    if(!it){ t.href='quizzes/day'+n+'.htm';  }
+    else if(it.kind==='day') t.href='view.html?id='+it.id;
+    else { t.href='#'; t.onclick=async function(e){ e.preventDefault(); if(it.members_only&&!EU.user) return location.href='login.html?members=1&next=stories.html'; try{location.href=await EU.itemUrl(it)}catch(err){alert(err.message)} }; }
+    return t;
+  }
+  have.forEach(function(n){document.getElementById('ready').appendChild(tile(n,true))});
+  var max=Math.max.apply(null,[100].concat(have));
+  for(var n=1;n<=max;n++) document.getElementById('all').appendChild(tile(n,have.indexOf(n)>=0));
+});
+</script>
+</body>
+</html>

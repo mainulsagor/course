@@ -1,0 +1,46 @@
+/* New look for your existing quiz and planner pages. Their questions and scripts are unchanged. */
+body.eu-legacy{margin:0;padding:0;background:var(--marble);font-family:var(--body);font-size:17px}
+.eu-legacy h1,.eu-legacy h2{font-family:var(--display);font-weight:400}
+.eu-legacy button,.eu-legacy input,.eu-legacy select{font-family:var(--body)}
+
+/* Barron's and Word Smart */
+body.pg-barrons,body.pg-wordsmart{--blue:#1c3562;--navy:#10213f;--light:#eef0f3;--accent:#1c3562;--accent2:#e4e9f4;--bg:#eef0f3;--border:#d5dae4;--line:#d5dae4}
+.pg-barrons>header,.pg-wordsmart>header{background:linear-gradient(to top,rgba(16,33,63,.93),rgba(16,33,63,.4)),url(../images/greek-philosophy.jpg) center 35%/cover;padding:72px 18px 34px;text-align:center}
+.pg-wordsmart>header{background-image:linear-gradient(to top,rgba(16,33,63,.93),rgba(16,33,63,.4)),url(../images/ancient-map.jpg)}
+.pg-barrons>header h1,.pg-wordsmart>header h1{font-size:clamp(32px,5vw,50px)}
+.pg-barrons .panel,.pg-wordsmart .panel{border-radius:3px;border-top:4px solid var(--gold)}
+.pg-barrons main button,.pg-wordsmart main button{border-radius:3px}
+
+/* Day quizzes */
+.pg-quiz>.container{margin:32px auto;border-radius:3px;border-top:5px solid var(--gold);box-shadow:none;width:calc(100% - 24px);box-sizing:border-box}
+.pg-quiz>.container h1{color:var(--lapis);font-size:34px}
+.pg-quiz .submit-btn,.pg-quiz .start-btn{background:var(--lapis);border-radius:3px}
+.pg-quiz .submit-btn:hover,.pg-quiz .start-btn:hover{background:var(--lapis-2)}
+@media (max-width:600px){.pg-quiz>.container{padding:18px}}
+
+/* Planner */
+body.pg-planner{font-family:var(--body);line-height:1.5}
+.pg-planner{--brand:#10213f;--brand-2:#1c3562;--accent:#56663c}
+html:not([data-theme=dark]) .pg-planner{--bg:#eef0f3;--border:#d5dae4}
+html[data-theme=dark] .pg-planner{--brand:#e8cd85;--brand-2:#3b64ad;--accent:#56663c;background:var(--bg)}
+.pg-planner>.topbar{top:var(--eu-top,64px)}
+@media (max-width:760px){.pg-planner>.topbar{position:static}}
+.pg-planner section[id]{scroll-margin-top:200px}
+.pg-planner .card,.pg-planner .kpi{border-radius:3px}
+.pg-planner .hero h1{font-size:34px}
+
+/* Flashcards */
+body.pg-cards{--bg:#eef0f3;--fg:#1a2233;--hl:#f0dfae}
+:root[data-t=dark] body.pg-cards{--bg:#111821;--fg:#e8edf3;--hl:#6b4a12}
+.pg-cards .fc #side{top:64px;height:calc(100vh - 64px)}
+.pg-cards #card{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:3px}
+:root[data-t=dark] .pg-cards #card{background:#19222e;border-color:#ffffff22}
+.pg-cards main h1{font-family:var(--display)}
+.pg-cards .fc button{border:1px solid #8889;border-radius:3px;cursor:pointer}
+.pg-cards .fc #side button{border:0}
+/* Phone fix: stop the timer forms pushing the page sideways */
+@media (max-width:600px){
+  .pg-planner .timer-grid,.pg-planner .manual-form,.pg-planner .exam-form,.pg-planner .cloud-grid,.pg-planner .add-form{grid-template-columns:minmax(0,1fr)}
+  .pg-planner .timer-box{min-width:0}
+  .pg-planner .timer-box input{width:100%;min-width:0}
+}

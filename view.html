@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script defer src="js/parallax.js"></script>
+<style>iframe{display:block;width:100%;height:calc(100vh - var(--eu-top,64px));border:0;background:#fff}.eu-footer{display:none}</style>
+</head>
+<body class="eu-page">
+<div id="host"></div>
+<script>
+addEventListener('eu-ready',async function(){
+  var host=document.getElementById('host'), it=EU.items.find(function(i){return i.id===new URLSearchParams(location.search).get('id')&&i.kind!=='story'});
+  function say(t){var p=EU_el('p','eu-wrap',t);host.appendChild(p)}
+  if(it&&EU.isLocked('item:'+it.id)) return;
+  if(!it) return say('This page was not found. It may have been removed.');
+  if(it.members_only&&!EU.user) return location.replace('login.html?members=1&next='+encodeURIComponent('view.html?id='+it.id));
+  document.title=it.title;
+  try{ var f=document.createElement('iframe'); f.title=it.title; f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals'); f.srcdoc=await EU.itemText(it); host.appendChild(f); }
+  catch(e){ say(e.message); }
+});
+</script>
+</body>
+</html>

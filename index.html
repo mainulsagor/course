@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | Eudaimonia</title>
+<meta name="description" content="Stories, vocabulary quizzes and a study planner.">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script src="js/cms.js"></script>
+<script src="js/courses.js"></script>
+<script defer src="js/parallax.js"></script>
+</head>
+<body class="eu-page">
+<style>
+.hero{height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:520px;max-height:900px;display:grid;place-items:center;text-align:center;color:#fff}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 42%,rgba(16,33,63,.66),rgba(16,33,63,.18) 70%)}
+.hero-text{padding:0 clamp(24px,12vw,190px)}
+.hero .greek{font:400 clamp(26px,4vw,42px) var(--display);color:var(--gold-hi);margin:0}
+.hero h1{font-size:clamp(46px,10vw,132px);margin:0;text-shadow:0 4px 30px #10213f}
+.hero p.lead{font-size:clamp(18px,2vw,23px);max-width:34ch;margin:8px auto 28px;text-shadow:0 2px 12px #10213f}
+.hero .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.col{position:absolute;bottom:0;height:94%;width:clamp(28px,9vw,140px);z-index:1;pointer-events:none}
+.col-left{left:clamp(0px,3vw,60px)}.col-right{right:clamp(0px,3vw,60px)}
+.intro{background:var(--lapis);color:#e3e8f4;text-align:center;padding:64px 20px;border-block:1px solid var(--gold)}
+.intro p{font:400 clamp(22px,3vw,32px)/1.45 var(--display);max-width:30em;margin:0 auto}
+.hall{min-height:78vh;display:flex;align-items:center;padding:60px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--gold)}
+.hall:nth-of-type(even){justify-content:flex-end}
+.hall>div{background:rgba(16,33,63,.92);color:#e9edf6;max-width:440px;padding:32px;border-top:4px solid var(--gold)}
+.hall h2{font-size:clamp(32px,4vw,46px);color:var(--gold-hi)}
+.hall p{margin:0 0 22px}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 40px}
+.more a{display:block;padding:18px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font:400 24px var(--display)}
+.more a small{display:block;font:16px var(--body);color:var(--muted)}
+.more a:hover{border-color:var(--gold)}
+</style>
+<div data-zone>
+<div data-block="hero" class="hero eu-par-box">
+  <img data-img="hero" class="eu-par" data-speed="0.45" data-from="top" src="images/eudaimonia-bg.jpg" alt="">
+<svg class="col col-left" data-speed="0" data-part="-0.45" viewBox="0 0 150 900" preserveAspectRatio="none" aria-hidden="true">
+<rect x="4" y="0" width="142" height="22" fill="#10213f"/><path d="M10 22H140L124 70H26Z" fill="#10213f"/>
+<rect x="24" y="70" width="102" height="830" fill="#10213f"/><rect x="34" y="70" width="5" height="830" fill="#1c3562"/><rect x="52" y="70" width="5" height="830" fill="#1c3562"/><rect x="70" y="70" width="5" height="830" fill="#1c3562"/><rect x="88" y="70" width="5" height="830" fill="#1c3562"/><rect x="106" y="70" width="5" height="830" fill="#1c3562"/><rect x="4" y="866" width="142" height="34" fill="#10213f"/></svg><svg class="col col-right" data-speed="0" data-part="0.45" viewBox="0 0 150 900" preserveAspectRatio="none" aria-hidden="true">
+<rect x="4" y="0" width="142" height="22" fill="#10213f"/><path d="M10 22H140L124 70H26Z" fill="#10213f"/>
+<rect x="24" y="70" width="102" height="830" fill="#10213f"/><rect x="34" y="70" width="5" height="830" fill="#1c3562"/><rect x="52" y="70" width="5" height="830" fill="#1c3562"/><rect x="70" y="70" width="5" height="830" fill="#1c3562"/><rect x="88" y="70" width="5" height="830" fill="#1c3562"/><rect x="106" y="70" width="5" height="830" fill="#1c3562"/><rect x="4" y="866" width="142" height="34" fill="#10213f"/></svg>
+  <div class="hero-text" data-speed="0.18" data-from="top">
+    <p class="greek" lang="el" data-edit="greek">εὐδαιμονία</p>
+    <h1 id="heroTitle" data-edit="heroTitle">Eudaimonia</h1>
+    <p class="lead" id="heroText" data-edit="heroText">A quiet hall for words, stories and daily practice.</p>
+    <div class="row"><a class="eu-btn" data-edit="heroButton" href="courses.html">Browse courses</a><a class="eu-btn eu-ghost" href="pricing.html">See packages</a><a id="today" href="days.html" hidden></a></div>
+  </div>
+</div>
+<div data-block="courses" class="eu-wrap"><h2 data-edit="coursesTitle">Our courses</h2><div class="co-grid" id="homeCourses"></div></div>
+<div data-block="packages" class="eu-wrap"><h2 data-edit="packagesTitle">Packages</h2><div class="plan-grid" id="homePlans"></div></div>
+<div data-block="intro" class="intro" id="halls"><p data-edit="introText">The Greeks used <i>eudaimonia</i> for a life that goes well because of what you practise. Pick a room and begin.</p></div>
+<section data-block="library" class="hall eu-par-box">
+  <img data-img="library" class="eu-par" data-speed="0.22" src="images/ancient-library.jpg" alt="" style="object-position:center">
+  <div><h2 data-edit="libraryTitle">The library</h2><p data-edit="libraryText">Read stories and meet new words inside them, so they stay with you.</p><a data-edit="libraryButton" class="eu-btn" href="stories.html">Read stories</a></div>
+</section>
+<section data-block="days" class="hall eu-par-box">
+  <img data-img="days" class="eu-par" data-speed="0.22" src="images/ancient-scrolls.jpg" alt="" style="object-position:center">
+  <div><h2 data-edit="daysTitle">A hundred days</h2><p data-edit="daysText">One vocabulary test a day, with your score and an explanation for every answer.</p><a data-edit="daysButton" class="eu-btn" href="days.html">Choose a day</a></div>
+</section>
+<section data-block="barrons" class="hall eu-par-box">
+  <img data-img="barrons" class="eu-par" data-speed="0.22" src="images/greek-philosophy.jpg" alt="" style="object-position:center">
+  <div><h2 data-edit="barronsTitle">Barron's 333</h2><p data-edit="barronsText">Synonyms, antonyms and fill-in-the-gap questions. Set your own length and timer.</p><a data-edit="barronsButton" class="eu-btn" href="barrons.html">Start an exam</a></div>
+</section>
+<section data-block="wordsmart" class="hall eu-par-box">
+  <img data-img="wordsmart" class="eu-par" data-speed="0.22" src="images/ancient-map.jpg" alt="" style="object-position:center">
+  <div><h2 data-edit="wordsmartTitle">Word Smart</h2><p data-edit="wordsmartText">1,800 questions, word to meaning and meaning to word, with instant feedback.</p><a data-edit="wordsmartButton" class="eu-btn" href="wordsmart.html">Start a quiz</a></div>
+</section>
+<section data-block="planner" class="hall eu-par-box">
+  <img data-img="planner" class="eu-par" data-speed="0.22" src="images/alo.jpg" alt="" style="object-position:70% center">
+  <div><h2 data-edit="plannerTitle">The candle hour</h2><p data-edit="plannerText">Plan today's topics, time your study and send finished work to revision.</p><a data-edit="plannerButton" class="eu-btn" href="planner.html">Open the planner</a></div>
+</section>
+<div data-block="more" class="eu-wrap"><h2 data-edit="moreTitle">Also here</h2><div class="more" id="more"></div></div>
+</div>
+<script>
+addEventListener('eu-ready',function(){
+  var c=EU_CONFIG, s=EU.settings, $=function(i){return document.getElementById(i)};
+  EU_courseCards($('homeCourses'),EU.courses().filter(function(x){return !x.draft}).slice(0,6)); EU_planCards($('homePlans'));
+  $('heroTitle').textContent=s.heroTitle; $('heroText').textContent=s.heroText;
+  if(s.heroImage) document.querySelector('.hero .eu-par').src=s.heroImage;
+  var days=c.days.filter(function(n){return !EU.isRemoved('day:'+n)}).map(function(n){return {n:n,h:'quizzes/day'+n+'.htm'}}).concat(EU.items.filter(function(i){return i.kind==='day'}).map(function(i){return {n:i.number,h:'view.html?id='+i.id}})).sort(function(a,b){return a.n-b.n});
+  if(days.length) $('today').href=days[days.length-1].h;
+  var shown=['index.html','courses.html','pricing.html','stories.html','days.html','barrons.html','wordsmart.html','planner.html'];
+  var list=EU.menu().filter(function(m){return !m.hidden&&!m.removed&&shown.indexOf(m.id)<0}).map(function(m){return {t:m.title,h:m.href}});
+  if(!EU.user) list.unshift({t:'Register free',h:'login.html?register=1',d:'Take exams, make your own flashcards and routine'});
+  list.forEach(function(p){var a=EU_el('a','',p.t); a.href=p.h; a.appendChild(EU_el('small','',p.d||'')); $('more').appendChild(a)});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<script src="js/site.js"></script>
+<script defer src="js/parallax.js"></script>
+<style>
+.stage{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:32px 16px}
+.box{width:min(420px,100%);background:rgba(255,255,255,.97);border-top:5px solid var(--gold);padding:28px}
+.box h1{font-size:36px;margin:0}
+.box form .eu-btn{width:100%;margin-top:18px}
+</style>
+</head>
+<body class="eu-page">
+<div class="stage eu-par-box">
+<img class="eu-par" src="images/eudaimonia-bg.jpg" alt="" style="top:0;height:100%">
+<div class="box">
+  <h1 id="head">Log in</h1>
+  <p class="eu-note" id="why"></p>
+  <form id="login">
+    <label for="who">User name</label><input type="text" id="who" autocomplete="username" required>
+    <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" required>
+    <button class="eu-btn">Log in</button>
+  </form>
+  <form id="reg" hidden>
+    <label for="name">Your name</label><input type="text" id="name" autocomplete="name" required>
+    <label for="username">User name (letters, numbers or _)</label><input type="text" id="username" autocomplete="username" autocapitalize="none" required>
+    <label for="newpw">Password (8 characters or more)</label><input type="password" id="newpw" autocomplete="new-password" minlength="8" required>
+    <button class="eu-btn">Create free account</button>
+  </form>
+  <p id="forgot"><button type="button" class="eu-small" id="fb">Forgot password?</button></p>
+  <p class="eu-note" id="fh" hidden>Contact the admin and tell them your user name. The admin will give you a new password. Then log in and change it in My account.</p>
+  <p class="eu-error" id="msg" role="alert"></p>
+  <p><button type="button" class="eu-small" id="swap"></button></p>
+</div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, q=new URLSearchParams(location.search), reg=q.has('register');
+  function mode(){ $('login').hidden=reg; $('reg').hidden=!reg; $('head').textContent=reg?'Register free':'Log in'; $('swap').textContent=reg?'I already have an account':'New here? Register free'; $('msg').textContent=''; $('forgot').hidden=reg; $('fh').hidden=true; }
+  $('fb').onclick=function(){$('fh').hidden=!$('fh').hidden};
+  $('swap').onclick=function(){reg=!reg;mode()}; mode();
+  if(q.has('members')) $('why').textContent='Exams and the planner are for registered members. Registration is free.';
+  function dest(){ var d=EU.root+'index.html'; try{ var u=new URL(q.get('next')||'',EU.root); if(q.get('next') && u.href.indexOf(EU.root)===0) d=u.href; }catch(e){} return d; }
+  async function run(form,fn){
+    var b=form.querySelector('button'); b.disabled=true; $('msg').textContent='';
+    try{ await EU.ready; await fn(); location.href=dest(); }
+    catch(e){ $('msg').textContent=e.message; }
+    b.disabled=false;
+  }
+  $('login').onsubmit=function(e){e.preventDefault(); run(this,function(){return EU.login($('who').value,$('pw').value)})};
+  $('reg').onsubmit=function(e){e.preventDefault(); run(this,function(){return EU.register({name:$('name').value,username:$('username').value,password:$('newpw').value})})};
+})();
+</script>
+</body>
+</html>
