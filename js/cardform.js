@@ -26,7 +26,7 @@ window.EU_cardList = async function (box, mineOnlyPublic) {
   all.forEach(function (c) {
     var row = EU_el('p'), b = EU_el('button', 'eu-small', 'Delete');
     row.append(EU_el('b', '', c.word), document.createTextNode(': ' + c.meaning + (c.image || c.image_path ? ' (with picture) ' : ' ')), b);
-    b.onclick = async function () { await EU.deleteCard(c); EU_cardList(box, mineOnlyPublic); };
+    b.onclick = async function () { if (!confirm('Delete "' + c.word + '"?')) return; try { await EU.deleteCard(c); } catch (e) { alert(e.message); } EU_cardList(box, mineOnlyPublic); };
     box.appendChild(row);
   });
 };

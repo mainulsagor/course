@@ -81,6 +81,11 @@ create policy "remove" on public.cards for delete using (owner = auth.uid() or (
 
 create policy "own" on public.user_data for all using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_member());
 
+create policy "admin reads cards" on public.cards for select using (public.is_admin());
+create policy "admin removes cards" on public.cards for delete using (public.is_admin());
+create policy "admin manages member data" on public.user_data for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin removes results" on public.results for delete using (public.is_admin());
+
 create function public.admin_set_user(p_id uuid, p_role text, p_blocked boolean) returns void
 language plpgsql security definer set search_path = '' as $$
 begin

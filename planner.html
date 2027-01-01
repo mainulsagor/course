@@ -88,9 +88,7 @@ th{background:var(--surface-2);font-weight:700;position:sticky;top:0}
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
-<script src="js/plugins.js"></script>
 <script src="js/site.js"></script>
-<script src="js/cms.js"></script>
 <script src="js/routine.js"></script>
 </head>
 <body class="eu-legacy pg-planner">
@@ -267,7 +265,7 @@ th{background:var(--surface-2);font-weight:700;position:sticky;top:0}
   </section>
 </main>
 
-<script>addEventListener('eu-ready',async function(){
+<script>addEventListener('eu-ready',function(){
 
 const KEY_STATE = 'eudaimonia_planner_sb_v1_' + EU.user.id;
 const KEY_THEME = 'eudaimonia_theme_v1';
@@ -412,30 +410,17 @@ const DEFAULT_TOPICS = [
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 let state = { topics: DEFAULT_TOPICS, trashed: {}, rev: {}, exams: [], hoursLogs: [], updatedAt: 0 };
-let local = null, remote = null, online = true;
-try { local = JSON.parse(localStorage.getItem(KEY_STATE) || 'null'); } catch(e){}
-try { remote = await EU.getData('planner'); } catch(e){ online = false; }
-const raw = remote && remote.topics && (!local || (remote.updatedAt || 0) >= (local.updatedAt || 0)) ? remote : local;
-if (raw && Array.isArray(raw.topics)) {
-  state = { ...state, ...raw, topics: raw.custom || raw.topics.length >= 134 ? raw.topics : DEFAULT_TOPICS };
-}
-const inbox = (remote && remote.inbox) || [];   // tasks sent by the admin
-if (inbox.length) state.topics = inbox.filter(t => !state.topics.some(x => x.id === t.id)).concat(state.topics);
-delete state.inbox;
+try {
+  const raw = JSON.parse(localStorage.getItem(KEY_STATE) || 'null');
+  if (raw && Array.isArray(raw.topics)) {
+    state = { ...state, ...raw, topics: raw.topics.length >= 134 ? raw.topics : DEFAULT_TOPICS };
+  }
+} catch(e){}
 
-let pushTimer = null;
-function push(){
-  clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => { pushTimer = null; EU.setData('planner', state).catch(() => {}); }, 600);
-}
 function save(){
   state.updatedAt = Date.now();
   try{ localStorage.setItem(KEY_STATE, JSON.stringify(state)); }catch(e){}
-  if (online) push();
 }
-addEventListener('visibilitychange', () => { if (document.hidden && pushTimer) { clearTimeout(pushTimer); pushTimer = null; EU.setData('planner', state).catch(() => {}); } });
-if (inbox.length) save();
-else if (online && (!remote || (state.updatedAt || 0) > (remote.updatedAt || 0))) push();
 
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme', t);

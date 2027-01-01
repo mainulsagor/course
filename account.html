@@ -8,13 +8,10 @@
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
-<script src="js/plugins.js"></script>
 <script src="js/site.js"></script>
 <script defer src="js/parallax.js"></script>
 <script src="js/cardform.js"></script>
 <script src="js/routine.js"></script>
-<script src="js/cms.js"></script>
-<script src="js/courses.js"></script>
 </head>
 <body class="eu-page">
 <div class="eu-banner eu-par-box">
@@ -24,14 +21,13 @@
 <div class="eu-wrap">
 <div class="eu-panel"><h2 id="hello"></h2><p>
 <a class="eu-btn" href="days.html">Daily quiz</a> <a class="eu-btn" href="barrons.html">Barron's exam</a> <a class="eu-btn" href="wordsmart.html">Word Smart exam</a> <a class="eu-btn" href="planner.html#routine-sec">Planner</a></p></div>
-<div class="eu-panel"><h2>My courses</h2><div class="co-grid" id="mycourses"></div><p><a href="pricing.html">See packages</a> · <a href="upgrade.html">My payments</a></p></div>
 <form class="eu-panel" id="prof"><h2>My details</h2><div class="eu-grid">
 <label>Name<input type="text" id="name" required></label><label>User name<input type="text" id="username" disabled></label></div>
 <p><button class="eu-btn">Save details</button></p><p class="eu-ok" id="pm" role="status"></p></form>
 <div class="eu-panel"><h2>Daily target</h2><form id="tf"><div class="eu-grid"><label>Questions to answer each day<input type="number" id="target" min="1" max="2000" required></label></div><p><button class="eu-btn">Save target</button></p></form><p id="today"></p><progress id="tp" max="1" value="0" style="width:100%" aria-label="Today's progress"></progress></div>
 <div class="eu-panel"><h2>My results</h2><div class="eu-table"><table id="results"></table></div></div>
 <form class="eu-panel" id="pwf"><h2>Change password</h2><div class="eu-grid"><label>New password (8 characters or more)<input type="password" id="np" autocomplete="new-password" minlength="8" required></label></div><p><button class="eu-btn">Change password</button></p><p class="eu-ok" id="pwm" role="status"></p></form>
-<div class="eu-panel"><h2>My flashcards</h2><p class="eu-note">Only you see these. <a href="vocabulary_flashcards_final.html?deck=mine">Study them</a></p><div id="form"></div><div id="list"></div></div>
+<div class="eu-panel"><h2>My flashcards</h2><p class="eu-note">Only you see these. <a href="vocabulary_flashcards_final.html">Study them</a></p><div id="form"></div><div id="list"></div></div>
 <div class="eu-panel"><h2>My routine</h2><div id="routine"></div></div>
 </div>
 <script>
@@ -41,7 +37,6 @@ addEventListener('eu-ready',function(){
   $('prof').onsubmit=async function(e){e.preventDefault(); try{await EU.updateProfile({name:$('name').value}); $('pm').textContent='Saved.'}catch(err){$('pm').textContent=err.message}};
   EU_cardForm($('form'),false,function(){EU_cardList($('list'),false)}); EU_cardList($('list'),false);
   EU_routine($('routine'));
-  EU_courseCards($('mycourses'),EU.courses().filter(function(c){return !c.draft&&EU.ownsCourse(c)}));
   $('pwf').onsubmit=async function(e){e.preventDefault(); try{await EU.changePassword($('np').value); e.target.reset(); $('pwm').textContent='Password changed.'}catch(err){$('pwm').textContent=err.message}};
   async function progress(){
     var list=await EU.results(), target=await EU.getData('target'), day=new Date().toDateString();

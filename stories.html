@@ -9,26 +9,22 @@
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
-<script src="js/plugins.js"></script>
 <script src="js/site.js"></script>
-<script src="js/cms.js"></script>
 <script defer src="js/parallax.js"></script>
 </head>
 <body class="eu-page">
-<div data-zone>
-<div data-block="banner" class="eu-banner eu-par-box">
-  <img data-img="banner" class="eu-par" data-speed="0.25" src="images/ancient-library.jpg" alt="" style="object-position:center">
-  <div><h1 data-edit="title">Stories</h1><p data-edit="intro">Sixty stories to read as PDF. Each opens in a new tab.</p></div>
+<div class="eu-banner eu-par-box">
+  <img class="eu-par" data-speed="0.25" src="images/ancient-library.jpg" alt="" style="object-position:center">
+  <div><h1>Stories</h1><p>Sixty stories to read as PDF. Each opens in a new tab.</p></div>
 </div>
-<div data-block="main" class="eu-wrap">
+<div class="eu-wrap">
 <h2>Ready now</h2><div class="eu-ready" id="ready"></div>
 <h2>All 60</h2><p class="eu-note">Dashed boxes have no file yet.</p><div class="eu-tiles" id="all"></div>
-</div>
 </div>
 <script>
 addEventListener('eu-ready',function(){
   var up={}; EU.items.forEach(function(i){if(i.kind==='story')up[i.number]=i});
-  var have=EU_CONFIG.stories.filter(function(n){return !EU.isRemoved('story:'+n)}).concat(Object.keys(up).map(Number)).filter(function(n,i,a){return a.indexOf(n)===i}).sort(function(a,b){return a-b});
+  var have=EU_CONFIG.stories.filter(function(n){return (EU.settings.hiddenStories||[]).indexOf(n)<0}).concat(Object.keys(up).map(Number)).filter(function(n,i,a){return a.indexOf(n)===i}).sort(function(a,b){return a-b});
   function tile(n,ok){
     var t=document.createElement(ok?'a':'div'); t.className='eu-tile';
     t.append(EU_el('span','','Story'),EU_el('b','',String(n)),EU_el('span','',ok?'Read PDF':'Not yet'));

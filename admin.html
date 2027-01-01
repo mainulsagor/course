@@ -8,18 +8,224 @@
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
-<script src="js/plugins.js"></script>
 <script src="js/site.js"></script>
-<script src="js/cms.js"></script>
+<script defer src="js/parallax.js"></script>
 <script src="js/cardform.js"></script>
-<script src="js/deck.js"></script>
-<script src="js/courses.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/maker.js"></script>
 </head>
 <body class="eu-page">
-<div class="adm">
-  <nav class="adm-side" id="side" aria-label="Admin sections"></nav>
-  <main><p class="eu-ok" id="note" role="status"></p><div id="view"></div></main>
+<div class="eu-banner eu-par-box">
+  <img class="eu-par" data-speed="0.25" src="images/ancient-map.jpg" alt="">
+  <div><h1>Admin panel</h1><p>Add content, change the site and manage members.</p></div>
 </div>
+<div class="eu-wrap">
+<div class="eu-tabs" id="tabs"></div>
+<section data-tab="Home page" hidden>
+  <div class="eu-panel"><h2>Home page sections</h2><p class="eu-note">Drag or use the arrows to reorder. Change the words or picture. Untick "Show" to remove a section; tick it to bring it back.</p><div id="halls"></div></div>
+  <div class="eu-panel"><h2>Your own content</h2><p class="eu-note">Appears below the sections on the home page.</p><div id="hb"></div></div>
+  <p><button type="button" class="eu-btn" id="hsave">Save home page</button></p><p class="eu-ok" id="hm" role="status"></p>
+</section>
+<section data-tab="Create" hidden>
+  <form class="eu-panel" id="mk"><h2 id="mkh">Create a quiz or page</h2><div class="eu-grid">
+    <label>What<select id="mkind"><option value="day">Day quiz</option><option value="quiz">Other quiz (in the menu)</option><option value="text">Text page (in the menu)</option></select></label>
+    <label id="mnl">Day number<input type="number" id="mnum" min="1" max="999"></label>
+    <label id="mtl" hidden>Title<input type="text" id="mtitle" maxlength="40"></label></div>
+    <label id="mbl">Questions</label><p class="eu-note" id="mhelp">One block per question, with an empty line between blocks. First line: the question. Then the options, one per line, with * before the right one. A line starting with = is the explanation.</p>
+    <textarea id="mbody" rows="12" placeholder="Meaning of Abate?&#10;* decrease&#10;increase&#10;remain&#10;= Abate means to become less."></textarea>
+    <div id="mblocks" hidden></div>
+    <label style="font-weight:400"><input type="checkbox" id="mmem" checked> Only registered members can open it</label>
+    <p><button class="eu-btn">Publish</button> <button type="button" class="eu-small" id="mcancel" hidden>Cancel editing</button></p><p class="eu-ok" id="mm" role="status"></p></form>
+</section>
+<section data-tab="Pages and files">
+  <form class="eu-panel" id="add"><h2>Upload</h2><div class="eu-grid">
+    <label>What<select id="kind"><option value="page">New page (HTML)</option><option value="day">Day quiz (HTML)</option><option value="story">Story (PDF)</option></select></label>
+    <label>File<input type="file" id="file" required></label>
+    <label id="tl">Menu name<input type="text" id="title" maxlength="40"></label>
+    <label id="nl" hidden>Day or story number<input type="number" id="num" min="1" max="999"></label></div>
+    <label style="font-weight:400"><input type="checkbox" id="mem"> Only registered members can open it</label>
+    <p><button class="eu-btn">Upload</button></p><p class="eu-ok" id="am" role="status"></p></form>
+  <div class="eu-panel"><h2>Uploaded and created</h2><div class="eu-table"><table id="items"></table></div></div>
+  <div class="eu-panel"><h2>Built-in days and stories</h2><p class="eu-note">Remove hides it from the website. You can restore it later.</p><div class="eu-table"><table id="built"></table></div></div>
+</section>
+<section data-tab="Flashcards" hidden><div class="eu-panel"><h2>Add a flashcard for everyone</h2><div id="form"></div></div><div class="eu-panel"><h2>Added cards</h2><div id="list"></div></div></section>
+<section data-tab="Site settings" hidden><form class="eu-panel" id="set"><h2>Site settings</h2><div class="eu-grid">
+  <label>Site name<input type="text" id="siteName" required></label><label>Tagline<input type="text" id="tagline"></label>
+  <label>Home page heading<input type="text" id="heroTitle" required></label><label>Home page sentence<input type="text" id="heroText"></label>
+  <label>New home page picture<input type="file" id="hero" accept="image/*"></label>
+  <label>WhatsApp number (shows a button on every page)<input type="tel" id="whatsapp" placeholder="01712345678"></label></div>
+  <label style="font-weight:400"><input type="checkbox" id="reset"> Go back to the original picture</label>
+  <h3 style="margin-top:20px">Pages</h3><div class="eu-table"><table id="pages"></table></div>
+  <p><button class="eu-btn">Save settings</button></p><p class="eu-ok" id="sm" role="status"></p></form></section>
+<section data-tab="Members" hidden><div class="eu-panel"><h2>Members</h2><p class="eu-note">To help with a forgotten password, press "New password" and tell it to the member.</p><p class="eu-ok" id="um" role="status"></p><div class="eu-table"><table id="users"></table></div></div><div id="rp" hidden><div class="eu-panel"><h2 id="rh"></h2><p class="eu-ok" id="rm" role="status"></p>
+  <h3>Daily target</h3><p><input type="number" id="ut" min="1" max="2000" aria-label="Questions per day" style="max-width:160px"> <button type="button" class="eu-small" id="uts">Save target</button></p>
+  <h3>Routine</h3><div class="eu-table"><table id="urt"></table></div>
+  <form id="urf" class="routine-form"><label>From<input type="time" name="from" required></label><label>To<input type="time" name="to" required></label><label class="wide">Task<input type="text" name="task" maxlength="120" required></label><button class="eu-btn">Give this task</button></form>
+  <h3 style="margin-top:20px">Their flashcards</h3><div class="eu-table"><table id="uc"></table></div>
+  <h3 style="margin-top:20px">Results</h3><div class="eu-table"><table id="ur"></table></div></div></div></section>
+</div>
+<script>
+addEventListener('eu-ready',function(){
+  var $=function(i){return document.getElementById(i)}, el=EU_el;
+  var sections=[].slice.call(document.querySelectorAll('[data-tab]'));
+  sections.forEach(function(s){var b=el('button','',s.dataset.tab); b.type='button'; b.setAttribute('aria-pressed',String(!s.hidden)); b.onclick=function(){sections.forEach(function(o,i){o.hidden=o!==s; $('tabs').children[i].setAttribute('aria-pressed',String(o===s))})}; $('tabs').appendChild(b)});
+  function row(t,cells,tag){var tr=el('tr'); cells.forEach(function(c){var td=el(tag||'td'); if(typeof c==='string') td.textContent=c; else td.append.apply(td,[].concat(c)); tr.appendChild(td)}); t.appendChild(tr)}
+  function btn(label,fn){var b=el('button','eu-small',label); b.type='button'; b.onclick=fn; return b}
+
+  function items(){
+    var t=$('items'); t.textContent=''; row(t,['Type','Name','Who can open',''],'th');
+    EU.items.forEach(function(it){
+      var acts=[];
+      if(it.kind!=='story'){ var v=el('a','eu-small','View'); v.href='view.html?id='+it.id; acts.push(v,' ',btn('Edit',function(){edit(it)}),' '); }
+      acts.push(btn('Delete',async function(){ if(!confirm('Delete '+it.title+'?')) return; try{await EU.deleteItem(it); location.reload()}catch(e){$('am').textContent=e.message} }));
+      row(t,[it.kind, it.title, it.members_only?'Members':'Everyone', acts]);
+    });
+  }
+  function built(){
+    var t=$('built'); t.textContent=''; row(t,['Built in','Status',''],'th');
+    [['Day',EU_CONFIG.days,'hiddenDays'],['Story',EU_CONFIG.stories,'hiddenStories']].forEach(function(g){
+      g[1].forEach(function(n){
+        var off=(EU.settings[g[2]]||[]).indexOf(n)>=0;
+        row(t,[g[0]+' '+n, off?'Removed':'Showing', btn(off?'Restore':'Remove',async function(){
+          var s=Object.assign({},EU.settings); s[g[2]]=(s[g[2]]||[]).filter(function(x){return x!==n}); if(!off) s[g[2]].push(n);
+          try{await EU.saveSettings(s); EU.settings=s; built()}catch(e){$('am').textContent=e.message} })]);
+      });
+    });
+  }
+  built();
+
+  /* ---- quiz and page maker ---- */
+  var editing=null;
+  var pageEd=EU_blocks.editor($('mblocks'), async function(f){ var blob=await EU.shrinkImage(f); return new Promise(function(ok,no){var r=new FileReader(); r.onload=function(){ok(r.result)}; r.onerror=no; r.readAsDataURL(blob)}) });
+  function showTab(name){ sections.forEach(function(s,i){var on=s.dataset.tab===name; s.hidden=!on; $('tabs').children[i].setAttribute('aria-pressed',String(on))}) }
+  function mode(){ var k=$('mkind').value; $('mbody').hidden=k==='text'; $('mblocks').hidden=k!=='text'; $('mnl').hidden=k!=='day'; $('mtl').hidden=k==='day'; var text=k==='text'; $('mhelp').hidden=text; $('mbl').textContent=text?'Page text':'Questions'; }
+  $('mkind').onchange=mode;
+  function resetMaker(){ editing=null; $('mk').reset(); pageEd.set([]); $('mkh').textContent='Create a quiz or page'; $('mcancel').hidden=true; mode(); }
+  $('mcancel').onclick=resetMaker;
+  async function edit(it){
+    try{
+      var html=await EU.itemText(it), m=/<script type="application\/json" id="eu-src">([\s\S]*?)<\/script>/.exec(html);
+      if(!m){ $('am').textContent='This was uploaded as a file. To change it, upload a new file and delete the old one.'; return; }
+      var src=JSON.parse(m[1]); resetMaker(); editing=it;
+      $('mkind').value=src.kind; $('mnum').value=it.number||''; $('mtitle').value=it.title; if(src.kind==='text') pageEd.set(Array.isArray(src.body)?src.body:[{type:'text',text:src.body}]); else $('mbody').value=src.body; $('mmem').checked=it.members_only;
+      $('mkh').textContent='Edit '+it.title; $('mcancel').hidden=false; mode(); showTab('Create');
+    }catch(e){$('am').textContent=e.message}
+  }
+  $('mk').onsubmit=async function(e){
+    e.preventDefault(); var m=$('mm'), k=$('mkind').value, n=parseInt($('mnum').value,10), title=k==='day'?'Day '+n:$('mtitle').value.trim();
+    if(k==='day'&&!(n>0)) return m.textContent='Enter the day number.';
+    if(k!=='day'&&!title) return m.textContent='Enter a title.';
+    try{
+      var html=EU_build(k,title,k==='text'?pageEd.get():$('mbody').value);
+      var old=editing, it={kind:k==='day'?'day':'page',title:title,number:k==='day'?n:null,members_only:$('mmem').checked};
+      var clash=k==='day'&&EU.items.some(function(x){return x.kind==='day'&&x.number===n&&(!old||x.id!==old.id)});
+      if(clash&&!confirm('Day '+n+' already exists. Replace it?')) return;
+      m.textContent='Publishing';
+      var added=await EU.addItem(it,new File([html],'page.html',{type:'text/html'}));
+      if(old && !(old.kind==='day'&&added.kind==='day'&&old.number===added.number)) await EU.deleteItem(old);
+      location.reload();
+    }catch(err){m.textContent=err.message}
+  };
+  mode();
+
+  $('kind').onchange=function(){var p=this.value==='page'; $('tl').hidden=!p; $('nl').hidden=p; $('mem').checked=this.value==='day'};
+  $('add').onsubmit=async function(e){
+    e.preventDefault(); var kind=$('kind').value, f=$('file').files[0], m=$('am'), n=parseInt($('num').value,10), title=$('title').value.trim();
+    if(kind==='story'?!/\.pdf$/i.test(f.name):!/\.html?$/i.test(f.name)) return m.textContent=kind==='story'?'Choose a .pdf file.':'Choose an .html file.';
+    if(kind==='page'&&!title) return m.textContent='Enter a menu name.';
+    if(kind!=='page'&&!(n>0)) return m.textContent='Enter the number.';
+    m.textContent='Uploading';
+    try{
+      await EU.addItem({kind:kind,title:kind==='page'?title:(kind==='day'?'Day ':'Story ')+n,number:kind==='page'?null:n,members_only:$('mem').checked},f);
+      location.reload();
+    }catch(err){m.textContent=err.message}
+  };
+  items();
+
+  EU_cardForm($('form'),true,function(){EU_cardList($('list'),true)}); EU_cardList($('list'),true);
+
+  async function upload(f){ return EU.uploadHero(await EU.shrinkImage(f)) }
+  var homeEd=EU_blocks.editor($('hb'),upload); homeEd.set(EU.settings.homeBlocks);
+  var hl=$('halls');
+  EU_halls(EU.settings.halls).forEach(function(h){
+    var row=el('div','eu-block'), head=el('div','eu-block-head'), handle=EU_blocks.grip(), show=el('input'), lab=el('label','eu-inline');
+    show.type='checkbox'; show.checked=!h.hidden; lab.append(show,' Show'); head.append(handle,el('b','',h.name)); head.append.apply(head,EU_blocks.arrows(row)); head.appendChild(lab); row.appendChild(head);
+    function field(key,label,tag){ var f=el(tag||'input'); if(!tag) f.type='text'; else f.rows=2; f.value=h[key]; f.setAttribute('aria-label',h.name+' '+label); f.placeholder=label; row.appendChild(f); return f }
+    var title=field('title','Heading'), text=field('text','Sentence','textarea'), button=field('button','Button name');
+    var img=el('img'), file=el('input'), orig=el('button','eu-small','Original picture'), image=h.image||'';
+    img.alt=''; img.src=image||h.original; file.type='file'; file.accept='image/*'; file.setAttribute('aria-label','New picture for '+h.name); orig.type='button';
+    orig.onclick=function(){image=''; img.src=h.original; file.value=''};
+    file.onchange=async function(){ if(!file.files[0]) return; $('hm').textContent='Adding picture'; try{ image=img.src=await upload(file.files[0]); $('hm').textContent='Press "Save home page" to keep it.' }catch(e){$('hm').textContent=e.message} };
+    row.append(img,file,orig); EU_blocks.sortable(hl,row,handle);
+    row.value=function(){ return {id:h.id,title:title.value.trim(),text:text.value.trim(),button:button.value.trim(),image:image,hidden:!show.checked} };
+    hl.appendChild(row);
+  });
+  $('hsave').onclick=async function(){
+    var n=Object.assign({},EU.settings); n.halls=[].map.call(hl.children,function(r){return r.value()}); n.homeBlocks=homeEd.get(); $('hm').textContent='Saving';
+    try{ await EU.saveSettings(n); EU.settings=n; $('hm').textContent='Saved. Open the home page to see it.' }catch(e){$('hm').textContent=e.message}
+  };
+
+  var s=EU.settings; $('whatsapp').value=s.whatsapp||''; ['siteName','tagline','heroTitle','heroText'].forEach(function(k){$(k).value=s[k]});
+  var pt=$('pages'), boxes=[]; row(pt,['Page','Show in menu','Members only'],'th');
+  EU_menu(s.menuOrder).concat([{title:'Day quizzes (built in)',file:'quiz'}]).forEach(function(p){
+    function box(on){var c=el('input'); c.type='checkbox'; c.checked=on; c.setAttribute('aria-label',p.title); return c}
+    var show=box(s.hiddenMenu.indexOf(p.file)<0), mem=box(s.membersOnly.indexOf(p.file)>=0);
+    boxes.push({f:p.file,show:show,mem:mem}); var handle=EU_blocks.grip(), name=el('span','',' '+p.title);
+    row(pt,[p.file==='quiz'?p.title:[handle,name], p.file==='quiz'||p.file==='index.html'?'':show, p.file==='index.html'?'':mem]);
+    var tr=pt.rows[pt.rows.length-1]; if(p.file!=='quiz'){ tr.dataset.file=p.file; EU_blocks.sortable(pt,tr,handle); tr.cells[0].append(' ',...EU_blocks.arrows(tr, function(){})); }
+  });
+  $('set').onsubmit=async function(e){
+    e.preventDefault(); var m=$('sm'); m.textContent='Saving';
+    try{
+      var n=Object.assign({},EU.settings); n.heroImage=s.heroImage; ['siteName','tagline','heroTitle','heroText'].forEach(function(k){n[k]=$(k).value.trim()});
+      n.whatsapp=$('whatsapp').value.trim(); n.menuOrder=[].map.call(pt.querySelectorAll('tr[data-file]'),function(r){return r.dataset.file});
+      if($('reset').checked) n.heroImage='';
+      if($('hero').files[0]) n.heroImage=await EU.uploadHero(await EU.shrinkImage($('hero').files[0]));
+      n.hiddenMenu=boxes.filter(function(b){return b.f!=='quiz'&&b.f!=='index.html'&&!b.show.checked}).map(function(b){return b.f});
+      n.membersOnly=boxes.filter(function(b){return b.mem.checked}).map(function(b){return b.f});
+      await EU.saveSettings(n); EU.settings=n; m.textContent='Saved. Reload any open page to see it.';
+    }catch(err){m.textContent=err.message}
+  };
+
+  async function users(){
+    var t=$('users'); t.textContent=''; row(t,['Name','User name','Role',''],'th');
+    (await EU.users()).forEach(function(u){
+      var me=u.id===EU.user.id;
+      function set(role,blocked){return async function(){try{await EU.setUser(u.id,role,blocked); users()}catch(e){$('um').textContent=e.message}}}
+      var results=btn('Manage',function(){ manage(u) });
+      var reset=btn('New password',async function(){ var pw=prompt('New password for '+u.username+' (8 characters or more):'); if(!pw) return; try{await EU.resetPassword(u.id,pw); $('um').textContent='Password changed for '+u.username+'.'}catch(e){$('um').textContent=e.message} });
+      var del=btn('Delete',async function(){ if(!confirm('Delete '+u.username+' and all their results and cards? This cannot be undone.')) return; try{await EU.deleteUser(u.id); $('rp').hidden=true; users()}catch(e){$('um').textContent=e.message} });
+      row(t,[u.name,u.username,u.role+(u.blocked?' (blocked)':''), me?[results,' You']:[results,' ',reset,' ',btn(u.role==='admin'?'Remove admin':'Make admin',set(u.role==='admin'?'user':'admin',u.blocked)),' ',btn(u.blocked?'Unblock':'Block',set(u.role,!u.blocked)),' ',del]]);
+    });
+  }
+  users();
+
+  async function manage(u){
+    var say=function(t){$('rm').textContent=t};
+    function guard(fn){return async function(ev){ if(ev) ev.preventDefault(); try{say(''); await fn()}catch(e){say(e.message)} }}
+    await guard(async function(){
+      $('rh').textContent=u.name+' ('+u.username+')'; $('rp').hidden=false;
+      var routine=(await EU.memberData(u.id,'routine'))||[], target=await EU.memberData(u.id,'target');
+      $('ut').value=target||'';
+      $('uts').onclick=guard(async function(){var v=Number($('ut').value); if(!(v>0)) return say('Enter a number.'); await EU.setMemberData(u.id,'target',v); say('Target saved.')});
+      function drawRoutine(){
+        var t=$('urt'); t.textContent=''; if(!routine.length) return row(t,['No tasks.']);
+        routine.forEach(function(r,i){ row(t,[r.from+' to '+r.to, r.task, btn('Delete',guard(async function(){ var next=routine.slice(); next.splice(i,1); await EU.setMemberData(u.id,'routine',next); routine=next; drawRoutine() }))]) });
+      }
+      $('urf').onsubmit=guard(async function(){ var f=$('urf').elements; var next=routine.concat({from:f.from.value,to:f.to.value,task:f.task.value.trim(),fixed:false}).sort(function(a,b){return a.from.localeCompare(b.from)}); await EU.setMemberData(u.id,'routine',next); routine=next; $('urf').reset(); drawRoutine(); say('Task added.') });
+      drawRoutine();
+      async function cards(){
+        var t=$('uc'), list=await EU.memberCards(u.id); t.textContent=''; if(!list.length) return row(t,['No flashcards.']);
+        list.forEach(function(c){ var pic=''; if(c.image){pic=el('img'); pic.src=c.image; pic.alt=''; pic.style.maxWidth='70px'} row(t,[c.word,c.meaning,pic,btn('Delete',guard(async function(){ if(!confirm('Delete "'+c.word+'"?')) return; await EU.deleteCard(c); await cards() }))]) });
+      }
+      async function res(){
+        var t=$('ur'), list=await EU.results(u.id); t.textContent=''; if(!list.length) return row(t,['No results.']);
+        list.forEach(function(r){ row(t,[new Date(r.taken_at).toLocaleString(), r.exam, r.score+' / '+r.total, btn('Delete',guard(async function(){ if(!confirm('Delete this result?')) return; await EU.deleteResult(r); await res() }))]) });
+      }
+      await cards(); await res(); $('rp').scrollIntoView({behavior:'smooth'});
+    })();
+  }
+});
+</script>
 </body>
 </html>

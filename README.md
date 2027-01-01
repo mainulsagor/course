@@ -44,51 +44,15 @@ and remove the built-in copy (and its number in `js/config.js`).
 - The planner's topics and timer history stay in the member's browser. The routine is saved to their account.
 - Uploaded HTML pages should be a single file (styles and pictures inside it).
 
-## Version 5: admin control
+## Admin controls (version 4)
+Already live? Run `database/update.sql` once in Supabase, then upload the new files.
+- Admin panel > Create: make day quizzes, other quizzes and text pages, and edit them later. Their scores are saved.
+- Admin panel > Members > Manage: each member's target, routine, flashcards and results.
+- Admin panel > Pages and files: delete uploads, remove or restore built-in days and stories.
+- Members' own flashcards appear only under "My words", never in the main deck.
 
-### Turn it on (once)
-1. Supabase > SQL Editor > New query > paste all of `database/update-v5.sql` > Run.
-   (New project: run `setup.sql` first, then `update-v5.sql`.)
-2. Upload all files of this folder to GitHub, replacing the old ones.
-3. Log in as admin and open **Admin panel**.
-
-### What the admin can do
-- **Edit pages:** open Home, Stories, Daily quiz, Grammar or your own page and press "Edit this page".
-  Click text to type, change pictures, delete sections, drag to reorder, drag new blocks in, then Save.
-  "Reset page" brings back the original. On a phone, use the arrow buttons instead of dragging.
-- **Pages / Menu / Media:** create and delete pages, reorder and rename the menu, add links, manage pictures.
-- **Flashcards:** add, edit, delete site cards and built-in words.
-- **Member work:** every member's flashcards and pictures, planner tasks, routine, results. Edit, delete, or give a task.
-
-### Good to know
-- Each member sees only their own cards, under "My cards". The "Main deck" total has only built-in and admin cards.
-- A member's planner tasks appear in the panel after that member opens the planner once.
-- If a member has the planner open while you change their tasks, their next save can replace your change.
-- Barron's, Word Smart, Grammar and Day quiz questions cannot be edited in the panel.
-- "Remove" on a built-in page or file hides it. The file itself stays on GitHub.
-
-## Version 6: plugins and bKash / Nagad payments
-
-1. Supabase > SQL Editor: run `database/update-v6.sql` (after `update-v5.sql`).
-2. Upload all files to GitHub.
-3. Admin panel > **Plugins** > bKash / Nagad: enter your numbers, add plans, tick the paid pages, turn **On**, Save.
-4. Admin panel > **Payments**: check each TrxID in your bKash/Nagad app, then Approve or Reject.
-
-Other plugins: Announcement bar, WhatsApp button. New plugins go in `js/plugins.js`.
-
-Limits: payments are checked by you, not automatically. The paid lock hides pages on screen; a technical
-person can still get the content (built-in files are public on GitHub). Automatic checkout needs merchant
-API keys and a server function (for example a Supabase Edge Function). Never put secret keys in these files.
-
-## Version 7: course selling
-
-1. Supabase > SQL Editor: run `update-v5.sql`, `update-v6.sql`, then `update-v7.sql` (in `database/`).
-2. Upload all files to GitHub.
-3. Admin panel > **Courses** > "Add sample courses and packages".
-4. Admin panel > **Packages**: set your names and prices (the sample prices are examples), Save.
-5. Admin panel > **Plugins**: enter your bKash / Nagad number, turn payments On.
-6. Admin panel > **Payments**: approve buyers.
-
-Lesson notes and video links are protected by the database. Pages that lessons open (quizzes, Word Smart,
-Barron's) are files in the public site, so their lock is on screen only. A buyer can still copy and share a
-YouTube link, even an unlisted one.
+## Editor, WhatsApp and phones
+- Admin panel > Home page: reorder, edit or remove sections, change pictures, add your own headings, text, pictures and buttons.
+- Admin panel > Create > Text page: the same drag-and-drop blocks.
+- Admin panel > Site settings: drag the menu order, and enter a WhatsApp number to show the chat button.
+- Dragging works with a mouse; on phones use the arrow buttons.
