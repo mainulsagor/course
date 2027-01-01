@@ -40,5 +40,17 @@ addEventListener('eu-ready',function(){
   for(var n=1;n<=max;n++) document.getElementById('all').appendChild(tile(n,have.indexOf(n)>=0));
 });
 </script>
+  <!-- quiz.html এর একদম নিচে -->
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const days = [102, 101, 44, 43]; // পরে days.json বা Supabase থেকে আনবেন
+  const currentDay = Number(params.get("day")) || days[0];
+
+  const idx = days.indexOf(currentDay);
+  const prevDay = days[idx + 1] ?? null; // 102-এ থাকলে 101
+  const nextDay = days[idx - 1] ?? null; // লেটেস্ট দিনে থাকলে null
+
+  // এখানে আপনার Prev / Next বাটনের href বা click হ্যান্ডলার আপডেট করুন
+</script>
 </body>
 </html>
