@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/site.js"></script>
+<script defer src="js/parallax.js"></script>
+</head>
+<body class="eu-page">
+<div class="eu-banner eu-par-box"><img class="eu-par" data-speed="0.25" src="images/ancient-library.jpg" alt=""><div><h1>Pricing</h1><p>Choose the package that suits you.</p></div></div>
+<div class="eu-wrap"><div class="eu-cards" id="list"></div></div>
+<script>
+addEventListener('eu-ready',function(){
+  var box=document.getElementById('list'), el=EU_el, s=EU.settings;
+  function card(c){ var d=el('div','eu-panel'); if(/^(data:image\/|https:\/\/)/.test(c.image||'')){var i=el('img'); i.src=c.image; i.alt=''; d.appendChild(i)} d.appendChild(el('h2','',c.title)); box.appendChild(d); return d }
+  if(!(s.packages||[]).length) return box.appendChild(el('p','','No packages yet.'));
+  var wa=String(s.whatsapp||'').replace(/\D/g,''); if(/^01\d{9}$/.test(wa)) wa='88'+wa;
+  s.packages.forEach(function(c){
+    var d=card(c); d.appendChild(el('p','eu-price',c.price)); var ul=el('ul');
+    String(c.features||'').split('\n').filter(Boolean).forEach(function(f){ul.appendChild(el('li','',f))}); d.appendChild(ul);
+    var href=EU_href(c.link)||(wa.length>=10?'https://wa.me/'+wa+'?text='+encodeURIComponent('I want the package: '+c.title):'');
+    if(href){var a=el('a','eu-btn',c.button||'Contact us'); a.href=href; d.appendChild(a)}
+  });
+});
+</script>
+</body>
+</html>

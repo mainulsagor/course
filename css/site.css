@@ -167,3 +167,37 @@ a.eu-tile{border-top-color:#3fae75}
   .eu-header .eu-nav{display:flex;flex-direction:row;width:auto;align-items:center;padding-bottom:0;max-height:none;overflow:visible;flex:1;justify-content:flex-end}
   .eu-header .eu-nav a,.eu-header .eu-nav .eu-logout{font-size:15px;padding-left:6px;padding-right:6px}
 }
+.eu-page .tabs button[aria-pressed=true]{color:#fff}
+
+/* ---------- logo and language button ---------- */
+.eu-header .eu-brand{display:flex;align-items:center;gap:9px}
+.eu-header .eu-brand img{width:34px;height:34px;border-radius:8px;object-fit:cover}
+.eu-header .eu-lang{margin-left:auto;order:0;font:600 14px/1.2 var(--body);background:none;border:1px solid var(--line);border-radius:30px;padding:7px 12px;cursor:pointer;color:var(--ink);width:auto}
+.eu-header .eu-toggle~.eu-nav{order:3}
+@media (min-width:1100px){.eu-header .eu-lang{order:4;margin-left:0}}
+
+/* ---------- dropdown menu ---------- */
+.eu-header{position:sticky}
+.eu-header .eu-droptop{font:500 16px/1.2 var(--body);background:none;border:0;color:var(--ink);padding:9px 8px;cursor:pointer;white-space:nowrap}
+.eu-droptop::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px);margin-left:7px}
+.eu-drop.eu-show .eu-droptop{color:var(--gold)}
+.eu-drop.eu-show .eu-droptop::after{transform:rotate(225deg)}
+.eu-mega{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:left}
+.eu-drop.eu-show .eu-mega{display:block}
+.eu-mega-title{margin:0;padding:22px 26px 4px;font:600 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eu-mega-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;padding:8px 14px 16px}
+.eu-header .eu-nav .eu-item{display:block;padding:10px 12px;border:0;border-radius:10px;white-space:normal}
+.eu-header .eu-nav .eu-item:hover{background:#f3f6f4}
+.eu-item b{display:block;font-size:17px;font-weight:600}
+.eu-item small{display:block;color:var(--muted);font-size:14px}
+.eu-header .eu-nav .eu-mega-foot{display:block;border:0;border-top:1px solid var(--line);padding:16px 26px;color:var(--gold);white-space:normal}
+@media (min-width:1100px){.eu-mega{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:min(720px,94vw);box-shadow:0 18px 44px #0002;z-index:101}}
+@media (max-width:1099px){.eu-header .eu-droptop{text-align:left;padding:10px 8px}.eu-mega-grid{grid-template-columns:1fr;padding:4px}.eu-mega-title{display:none}.eu-mega{border-radius:12px}}
+.eu-header .eu-notice{background:var(--gold);color:#fff;text-align:center;font:600 14px/1.4 var(--body);padding:5px 12px}
+
+/* ---------- courses, packages, editors ---------- */
+.eu-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;align-items:start}
+.eu-cards img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.eu-price{font-size:28px;font-weight:700;margin:0}
+.eu-sub{margin:6px 0 14px;padding-left:12px;border-left:3px solid var(--line)}
+.eu-page input[type=color]{display:block;width:70px;height:40px;padding:2px}

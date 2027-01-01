@@ -8,19 +8,23 @@
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
-<script src="js/plugins.js"></script>
 <script src="js/site.js"></script>
-<script src="js/cms.js"></script>
-<script src="js/courses.js"></script>
+<script defer src="js/parallax.js"></script>
 </head>
 <body class="eu-page">
-<div data-zone>
-<div data-block="banner" class="eu-banner eu-par-box">
-  <img data-img="banner" class="eu-par" style="top:0;height:100%" src="images/ancient-library.jpg" alt="">
-  <div><h1 data-edit="title">Courses</h1><p data-edit="intro">Pick a course. Try the free lessons first.</p></div>
-</div>
-<div data-block="main" class="eu-wrap"><div class="co-grid" id="courses"></div></div>
-</div>
-<script>addEventListener('eu-ready',function(){EU_courseCards(document.getElementById('courses'),EU.courses().filter(function(c){return !c.draft}))});</script>
+<div class="eu-banner eu-par-box"><img class="eu-par" data-speed="0.25" src="images/ancient-library.jpg" alt=""><div><h1>Courses</h1><p>Lessons in a set order.</p></div></div>
+<div class="eu-wrap"><div class="eu-cards" id="list"></div></div>
+<script>
+addEventListener('eu-ready',function(){
+  var box=document.getElementById('list'), el=EU_el, s=EU.settings;
+  function card(c){ var d=el('div','eu-panel'); if(/^(data:image\/|https:\/\/)/.test(c.image||'')){var i=el('img'); i.src=c.image; i.alt=''; d.appendChild(i)} d.appendChild(el('h2','',c.title)); box.appendChild(d); return d }
+  if(!(s.courses||[]).length) return box.appendChild(el('p','','No courses yet.'));
+  s.courses.forEach(function(c){
+    var d=card(c); d.appendChild(el('p','',c.desc)); var ol=el('ol');
+    (c.lessons||[]).forEach(function(l){ var li=el('li'), href=EU_href(l.link), n=el(href?'a':'span','',l.title); if(href) n.href=href; li.appendChild(n); ol.appendChild(li) });
+    d.appendChild(ol);
+  });
+});
+</script>
 </body>
 </html>

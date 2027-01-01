@@ -56,3 +56,13 @@ Already live? Run `database/update.sql` once in Supabase, then upload the new fi
 - Admin panel > Create > Text page: the same drag-and-drop blocks.
 - Admin panel > Site settings: drag the menu order, and enter a WhatsApp number to show the chat button.
 - Dragging works with a mouse; on phones use the arrow buttons.
+
+## Language and logo
+- The header button switches between English and Bangla. Exam questions, the planner, the admin panel and pages you create stay in the language they were written in.
+- Your own home page text: add "English = বাংলা" lines in Admin panel > Site settings.
+- Logo: images/logo.svg, or upload your own in Site settings.
+
+## Menu, courses, packages, themes
+Admin panel tabs: Menu, Courses, Packages, Themes and features. Each lets you add, edit, reorder and delete.
+Menu order is now set in the Menu tab. Packages are a price list only: no online payment and no access locking.
+WordPress plugins cannot be installed on this site.
