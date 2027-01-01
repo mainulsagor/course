@@ -1,0 +1,9 @@
+const params = new URLSearchParams(location.search);
+const initialMode = params.get("mode") === "exam" ? "exam" : "view";
+const requestedDay = params.get("day");
+
+if (requestedDay) {
+  const matched = items.find(i => String(i.day_number || i.id) === String(requestedDay));
+  if (matched) current = matched;
+}
+mode = initialMode;
