@@ -1,0 +1,114 @@
+// Save/load API key locally so you only paste it once
+const apiKeyInput = document.getElementById("geminiApiKey");
+if (localStorage.getItem("pandulipi_gemini_key")) {
+  apiKeyInput.value = localStorage.getItem("pandulipi_gemini_key");
+}
+apiKeyInput.addEventListener("input", () => {
+  localStorage.setItem("pandulipi_gemini_key", apiKeyInput.value.trim());
+});
+
+// Helper: convert File to Base64 for Gemini API
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64Data = reader.result.split(",")[1];
+      resolve({
+        inlineData: {
+          mimeType: file.type,
+          data: base64Data
+        }
+      });
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById("generateQuizBtn").addEventListener("click", async () => {
+  const apiKey = apiKeyInput.value.trim();
+  const pdfFile = document.getElementById("quizPdfInput").files[0];
+  const imgFiles = Array.from(document.getElementById("quizImgInput").files);
+  const statusEl = document.getElementById("autoQuizStatus");
+  
+  // Change this ID if your existing Questions textarea has a different ID
+  const questionsTextarea = document.getElementById("questionsInput") || document.querySelector("textarea");
+
+  if (!apiKey) {
+    statusEl.textContent = "Please enter your Gemini API key first.";
+    return;
+  }
+  if (!pdfFile && imgFiles.length === 0) {
+    statusEl.textContent = "Please upload at least one PDF or image.";
+    return;
+  }
+
+  statusEl.textContent = "Reading files and generating quiz... Please wait.";
+
+  try {
+    const parts = [];
+
+    // Strict prompt matching Pandulipi's exact quiz format
+    parts.push({
+      text: `Extract all multiple-choice questions and match them with the correct answers from the attached PDF and/or images.
+If there is no answer key, solve each question accurately yourself.
+
+Output ONLY in this exact format, with an empty line between question blocks, and NO extra intro text or markdown code fences:
+Question text here?
+* correct option
+wrong option
+wrong option
+wrong option
+= Short explanation of why the answer is correct.
+
+Rules:
+- Put an asterisk and space (* ) ONLY before the correct option.
+- Put an equals sign and space (= ) before the explanation line.
+- Keep the original language (Bangla or English) of the source file.`
+    });
+
+    // Attach PDF (Gemini natively reads PDFs — no PDF.js needed!)
+    if (pdfFile) {
+      parts.push(await fileToBase64(pdfFile));
+    }
+
+    // Attach all Answer / Question images
+    for (const img of imgFiles) {
+      parts.push(await fileToBase64(img));
+    }
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }]
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (data.error) {
+      throw new Error(data.error.message);
+    }
+
+    const quizText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (!quizText) {
+      throw new Error("No quiz text returned. Try a clearer PDF or image.");
+    }
+
+    // Fill your existing Pandulipi textarea
+    if (questionsTextarea) {
+      questionsTextarea.value = quizText;
+      statusEl.textContent = "Done! Review the questions below and click Publish.";
+    } else {
+      statusEl.textContent = "Could not find the Questions textarea on this page.";
+    }
+
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = "Error: " + err.message;
+  }
+});
