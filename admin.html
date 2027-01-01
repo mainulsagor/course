@@ -32,7 +32,36 @@
     <label>What<select id="mkind"><option value="day">Day quiz</option><option value="quiz">Other quiz (in the menu)</option><option value="text">Text page (in the menu)</option></select></label>
     <label id="mnl">Day number<input type="number" id="mnum" min="1" max="999"></label>
     <label id="mtl" hidden>Title<input type="text" id="mtitle" maxlength="40"></label></div>
-    <label id="mbl">Questions</label><p class="eu-note" id="mhelp">One block per question, with an empty line between blocks. First line: the question. Then the options, one per line, with * before the right one. A line starting with = is the explanation.</p>
+    <label id="mbl">Questions</label>
+    <!-- Auto-Generate Quiz from PDF / Image -->
+<div style="border: 1px solid #d1d5db; padding: 14px; border-radius: 10px; margin-bottom: 16px; background: #f9fafb;">
+  <h3 style="margin-top: 0;">Auto-generate from PDF & Answer Photo</h3>
+  
+  <label style="display:block; margin-bottom:6px; font-weight:600;">
+    Gemini API Key (saved in your browser only)
+  </label>
+  <input type="password" id="geminiApiKey" placeholder="Paste your Gemini API key here" 
+         style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;" />
+
+  <label style="display:block; margin-bottom:6px; font-weight:600;">
+    1. Upload Question PDF (optional)
+  </label>
+  <input type="file" id="quizPdfInput" accept="application/pdf" style="margin-bottom:10px;" />
+
+  <label style="display:block; margin-bottom:6px; font-weight:600;">
+    2. Upload Answer Key / Question Photo(s) (optional)
+  </label>
+  <input type="file" id="quizImgInput" accept="image/*" multiple style="margin-bottom:10px;" />
+
+  <button type="button" id="generateQuizBtn" 
+          style="background:#14532d; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:600;">
+    Generate Quiz
+  </button>
+  <p id="autoQuizStatus" style="margin-top:8px; font-size:14px; color:#374151;"></p>
+</div>
+    
+    
+    <p class="eu-note" id="mhelp">One block per question, with an empty line between blocks. First line: the question. Then the options, one per line, with * before the right one. A line starting with = is the explanation.</p>
     <textarea id="mbody" rows="12" placeholder="Meaning of Abate?&#10;* decrease&#10;increase&#10;remain&#10;= Abate means to become less."></textarea>
     <div id="mblocks" hidden></div>
     <label style="font-weight:400"><input type="checkbox" id="mmem" checked> Only registered members can open it</label>
@@ -269,5 +298,7 @@ addEventListener('eu-ready',function(){
   }
 });
 </script>
+
+  <script src="auto-quiz.js"></script>
 </body>
 </html>
