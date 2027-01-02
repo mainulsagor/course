@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - GRE PDF to Flashcard Extractor</title>
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root { --primary: #0f766e; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+    .container { max-width: 900px; margin: auto; }
+    .card { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    button { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #475569; }
+    button.danger { background: #b91c1c; }
+    input[type="password"], input[type="file"], textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; margin: 8px 0; }
+    .hidden { display: none; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .badge.visible { background: #dcfce7; color: #166534; }
+    .badge.hidden-state { background: #fee2e2; color: #991b1b; }
+    .flashcard-preview { border-left: 4px solid var(--primary); padding: 10px 14px; margin: 8px 0; background: #f1f5f9; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ADMIN LOGIN GATE -->
+    <div id="loginBox" class="card">
+      <h2>🔒 Admin Access Required</h2>
+      <p>Enter your admin PIN to manage GRE flashcards and page visibility.</p>
+      <input type="password" id="adminPin" placeholder="Enter PIN (default: 1234)" />
+      <button onclick="login()">Unlock Admin Panel</button>
+      <p id="loginError" style="color:#b91c1c;"></p>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanel" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h2>⚙️ GRE Flashcard Manager</h2>
+          <button class="secondary" onclick="logout()">Lock Panel</button>
+        </div>
+        <p>
+          <strong>Menu Status (Learn → GRE Flashcards):</strong>
+          <span id="statusBadge" class="badge"></span>
+        </p>
+        <div class="row">
+          <button id="toggleVisBtn" onclick="toggleVisibility()">Toggle Visibility</button>
+          <span style="font-size: 13px; color: #64748b;">Controls whether non-admin users see this page in the Learn menu.</span>
+        </div>
+      </div>
+
+      <!-- PDF UPLOAD & EXTRACT -->
+      <div class="card">
+        <h3>1. Upload PDF & Extract Text</h3>
+        <input type="file" id="pdfInput" accept="application/pdf" />
+        <div class="row">
+          <button onclick="extractPDF()">Extract PDF to Flashcards</button>
+          <button class="secondary" onclick="exportHTML()">Download Standalone HTML Page</button>
+          <button class="secondary" onclick="saveToStorage()">Save to Site Preview</button>
+        </div>
+        <p id="extractStatus" style="font-size: 14px; color: #0f766e;"></p>
+      </div>
+
+      <!-- EDITABLE EXTRACTED FORMAT -->
+      <div class="card">
+        <h3>2. Extracted Flashcards (Format: <code>Word - Meaning</code> per line)</h3>
+        <textarea id="rawText" rows="10" placeholder="Extracted PDF text will appear here. You can edit before generating HTML..."></textarea>
+        <button onclick="renderPreview()">Preview Flashcards</button>
+        <div id="previewArea" style="margin-top: 15px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const ADMIN_PIN = "1234"; // Change this to your own PIN
+
+    function login() {
+      const pin = document.getElementById('adminPin').value;
+      if (pin === ADMIN_PIN) {
+        sessionStorage.setItem('isAdmin', 'true');
+        showPanel();
+      } else {
+        document.getElementById('loginError').innerText = "Incorrect PIN.";
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('isAdmin');
+      location.reload();
+    }
+
+    function showPanel() {
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      updateStatusUI();
+      const saved = localStorage.getItem('gre_flashcards_raw');
+      if (saved) document.getElementById('rawText').value = saved;
+    }
+
+    // Visibility Controls
+    function isPageHidden() {
+      return localStorage.getItem('gre_page_hidden') !== 'false'; // Hidden by default
+    }
+
+    function toggleVisibility() {
+      const currentlyHidden = isPageHidden();
+      localStorage.setItem('gre_page_hidden', currentlyHidden ? 'false' : 'true');
+      updateStatusUI();
+    }
+
+    function updateStatusUI() {
+      const hidden = isPageHidden();
+      const badge = document.getElementById('statusBadge');
+      const btn = document.getElementById('toggleVisBtn');
+      if (hidden) {
+        badge.innerText = "HIDDEN FROM OTHERS (Admin Only)";
+        badge.className = "badge hidden-state";
+        btn.innerText = "Show in Learn Menu";
+      } else {
+        badge.innerText = "VISIBLE TO EVERYONE";
+        badge.className = "badge visible";
+        btn.innerText = "Hide from Others";
+      }
+    }
+
+    // Extract PDF using PDF.js
+    async function extractPDF() {
+      const file = document.getElementById('pdfInput').files[0];
+      if (!file) return alert("Please select a PDF file first.");
+
+      document.getElementById('extractStatus').innerText = "Extracting text from PDF...";
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+      let fullText = "";
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const strings = content.items.map(item => item.str);
+        fullText += strings.join(" ") + "\n\n";
+      }
+
+      document.getElementById('rawText').value = fullText.trim();
+      document.getElementById('extractStatus').innerText =
+        `Done! Extracted ${pdf.numPages} page(s). Clean up lines as "Word - Meaning" then click Preview or Download.`;
+    }
+
+    function parseCards() {
+      const lines = document.getElementById('rawText').value.split('\n').map(l => l.trim()).filter(Boolean);
+      return lines.map(line => {
+        const parts = line.split(/[-–:]+/);
+        return {
+          word: (parts[0] || "").trim(),
+          meaning: (parts.slice(1).join(" - ") || "Meaning not separated").trim()
+        };
+      });
+    }
+
+    function renderPreview() {
+      const cards = parseCards();
+      const area = document.getElementById('previewArea');
+      area.innerHTML = cards.slice(0, 50).map((c, idx) => `
+        <div class="flashcard-preview">
+          <strong>${idx + 1}. ${c.word}</strong><br/>
+          <span>${c.meaning}</span>
+        </div>
+      `).join('');
+    }
+
+    function saveToStorage() {
+      localStorage.setItem('gre_flashcards_raw', document.getElementById('rawText').value);
+      alert("Saved locally for preview!");
+    }
+
+    function exportHTML() {
+      const cards = parseCards();
+      const cardsJson = JSON.stringify(cards, null, 2);
+      const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRE Flashcards</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; padding: 20px; text-align: center; }
+    .card { max-width: 500px; margin: 40px auto; background: #fff; padding: 40px 24px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); cursor: pointer; }
+    button { background: #0f766e; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin: 5px; }
+  </style>
+</head>
+<body>
+  <h2>GRE Flashcards</h2>
+  <div id="flashcard" class="card" onclick="flipCard()">
+    <h1 id="word"></h1>
+    <p id="meaning" style="display:none; color:#475569; font-size:18px;"></p>
+    <small style="color:#94a3b8;">Click card to show/hide meaning</small>
+  </div>
+  <button onclick="prevCard()">◀ Previous</button>
+  <span id="counter"></span>
+  <button onclick="nextCard()">Next ▶</button>
+  <script>
+    const cards = ${cardsJson};
+    let index = 0;
+    function render() {
+      document.getElementById('word').innerText = cards[index]?.word || 'No cards';
+      document.getElementById('meaning').innerText = cards[index]?.meaning || '';
+      document.getElementById('meaning').style.display = 'none';
+      document.getElementById('counter').innerText = (index + 1) + ' / ' + cards.length;
+    }
+    function flipCard() {
+      const m = document.getElementById('meaning');
+      m.style.display = m.style.display === 'none' ? 'block' : 'none';
+    }
+    function nextCard() { index = (index + 1) % cards.length; render(); }
+    function prevCard() { index = (index - 1 + cards.length) % cards.length; render(); }
+    render();
+  <\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'gre-flashcards.html';
+      a.click();
+    }
+
+    if (sessionStorage.getItem('isAdmin') === 'true') showPanel();
+  </script>
+</body>
+</html>
