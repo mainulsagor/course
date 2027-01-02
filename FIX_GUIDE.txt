@@ -1,0 +1,15 @@
+Eudaimonia Course — Fixed Archive (v2)
+======================================
+
+What was fixed inside this ZIP:
+- course-main/wordsmart.html: Fixed UTF-8 mojibake ('clichÃ©' -> 'cliché').
+- Preserved all 88 original files/folders (including database/update-v8.sql, fresh-install.sql, js/admin.js, etc.).
+
+Why the Supabase v8 warning still appears on admin.html:
+- That warning is triggered by your live Supabase database schema/functions, NOT by static HTML/JS files.
+- To clear it, open Supabase Dashboard -> SQL Editor -> New query, paste the full contents of:
+  course-main/database/update-v8.sql
+  and click Run.
+
+Quick check if you are setting up a brand-new Supabase project:
+- Run course-main/database/fresh-install.sql once, then course-main/database/update-v8.sql.
