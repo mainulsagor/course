@@ -42,7 +42,7 @@ create table public.cards (
 );
 create table public.user_data (
   user_id uuid not null references auth.users on delete cascade,
-  key text not null check (key in ('routine','target')),
+  key text not null check (key in ('routine','target') or key ~ '^plugin_[a-z0-9_]{1,40}$'),
   value jsonb not null check (pg_column_size(value) < 60000),
   primary key (user_id, key)
 );

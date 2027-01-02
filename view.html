@@ -9,7 +9,10 @@
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
+<script src="js/plugins.js"></script>
 <script defer src="js/parallax.js"></script>
+<script src="js/exam-timer.js"></script>
+<script src="js/pager.js"></script>
 <style>iframe{display:block;width:100%;height:calc(100vh - var(--eu-top,64px));border:0;background:#fff}.eu-footer{display:none}</style>
 </head>
 <body class="eu-page">
@@ -21,11 +24,17 @@ addEventListener('eu-ready',async function(){
   if(!it) return say('This page was not found. It may have been removed.');
   if(it.members_only&&!EU.user) return location.replace('login.html?members=1&next='+encodeURIComponent('view.html?id='+it.id));
   document.title=it.title;
-  try{ var f=document.createElement('iframe'); f.title=it.title; f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals'); f.srcdoc=await EU.itemText(it); host.appendChild(f);
+  try{ var f=document.createElement('iframe'); f.title=it.title; f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals'); var html=await EU.itemText(it);
+    var quiz=it.kind!=='page'||/type="application\/json" id="eu-src">\{"kind":"(day|quiz|exam)/.test(html);
+    // runs inside the quiz frame: submits it when the time is over
+    if(quiz) html+='<scr'+'ipt>addEventListener("message",function(e){if(e.source!==parent||!e.data||e.data.eu!=="timeup")return;var f=document.querySelector("form");if(f&&f.requestSubmit){f.noValidate=true;f.requestSubmit()}else if(window.submitQuiz){window.submitQuiz()}else{document.querySelectorAll("input,select,textarea").forEach(function(x){x.disabled=true})}})</scr'+'ipt>';
+    if(quiz) html+='<scr'+'ipt>('+String(EU_paginate)+')(document)</scr'+'ipt>';
+    f.srcdoc=html; host.appendChild(f);
+    var close=quiz?EU_timerBar(function(){ f.contentWindow.postMessage({eu:'timeup'},'*') }):function(){};
     var saved=false;
     addEventListener('message',function(e){ var d=e.data;
       if(saved||e.source!==f.contentWindow||!d||d.eu!=='result'||!Number.isInteger(d.score)||!Number.isInteger(d.total)||d.score<0||d.score>d.total) return;
-      saved=true; EU.saveResult(it.title,d.score,d.total); }); }
+      saved=true; close(); EU.saveResult(it.title,d.score,d.total); }); }
   catch(e){ say(e.message); }
 });
 </script>

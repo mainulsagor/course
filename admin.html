@@ -9,11 +9,13 @@
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
+<script src="js/plugins.js"></script>
 <script defer src="js/parallax.js"></script>
 <script src="js/cardform.js"></script>
 <script src="js/blocks.js"></script>
 <script src="js/maker.js"></script>
 <script src="js/manage.js"></script>
+<script src="js/plugin-example.js"></script>
 </head>
 <body class="eu-page">
 <div class="eu-banner eu-par-box">
@@ -37,6 +39,23 @@
     <div id="mblocks" hidden></div>
     <label style="font-weight:400"><input type="checkbox" id="mmem" checked> Only registered members can open it</label>
     <p><button class="eu-btn">Publish</button> <button type="button" class="eu-small" id="mcancel" hidden>Cancel editing</button></p><p class="eu-ok" id="mm" role="status"></p></form>
+</section>
+<section data-tab="AI quiz" hidden>
+  <form class="eu-panel" id="gf"><h2>Make a quiz with Gemini</h2><p class="eu-note">Upload a PDF, picture or HTML file. The questions open in Create, where you check them and press Publish. The file is sent to Google. Your key stays in this browser only.</p><div class="eu-grid">
+    <label>Gemini API key<input type="password" id="gkey" autocomplete="off" required></label>
+    <label>Model<select id="gmodel"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (cheaper, faster)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (better)</option></select></label>
+    <label>PDF, picture or HTML<input type="file" id="gfile" accept=".pdf,.html,.htm,image/*" required></label>
+    <label>How many questions<input type="number" id="gcount" min="1" max="300" value="20" required></label>
+    <label>Question language<select id="glang"><option value="the same language as the source">Same as the file</option><option>Bangla</option><option>English</option></select></label>
+    <label>Save as<select id="gkind"><option value="day">Day quiz</option><option value="exam-daily">Exam: Daily target</option><option value="exam-math">Exam: Math</option><option value="exam-ict">Exam: ICT</option><option value="exam-other" selected>Exam: Other</option><option value="quiz">Other quiz (in the menu)</option></select></label></div>
+    <p><button class="eu-btn" id="ggo">Make questions</button> <button type="button" class="eu-small" id="gforget">Forget my key</button></p><p class="eu-ok" id="gm" role="status"></p></form>
+</section>
+<section data-tab="Plugins" hidden>
+  <div class="eu-panel"><h2>Your plugins</h2><div class="eu-table"><table id="ptable"></table></div></div>
+  <form class="eu-panel" id="pf"><h2 id="ph">Create a plugin</h2><p class="eu-note"><b>Only add code you trust.</b> A plugin can do anything the logged-in visitor can do, including you. Never put a password or API key in it. If a page breaks, come back here and press Pause.</p>
+    <label>Name<input type="text" id="pname" maxlength="60" required></label>
+    <label>JavaScript code<textarea id="pcode" rows="14" spellcheck="false" style="font-family:monospace" required></textarea></label>
+    <p><button class="eu-btn">Save plugin</button> <button type="button" class="eu-small" id="pexample">Load example: Daily task system</button> <button type="button" class="eu-small" id="pcancel" hidden>Cancel editing</button></p><p class="eu-ok" id="pgm" role="status"></p></form>
 </section>
 <section data-tab="Menu" hidden>
   <div class="eu-panel"><h2>Top menu</h2><p class="eu-note">Each group is a dropdown. Add, edit, drag or delete. A link can be a page such as days.html or a full https:// address.</p><div id="menuE"></div></div>
@@ -270,5 +289,6 @@ addEventListener('eu-ready',function(){
   }
 });
 </script>
+<script src="js/admin-extra.js"></script>
 </body>
 </html>

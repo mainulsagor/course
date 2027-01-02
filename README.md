@@ -73,3 +73,9 @@ WordPress plugins cannot be installed on this site.
 - The schedule starts on the date `START` in `js/topics.js`. Unfinished topics stay pending and are added to the next day.
 - Admin panel > Create / Upload: choose an "Exam: ..." type to add your own exam.
 - Built-in questions are in `js/exam-math.js` (generated), `js/exam-bank.js` and `js/exam-vocab.js`.
+
+## Version 13
+- Already live? Run `database/update-v13.sql` once in Supabase, then upload the files.
+- Admin panel > AI quiz: make questions from a PDF, picture or HTML file with your own Gemini API key (from aistudio.google.com).
+- Every exam has a time choice; "No limit" is the default.
+- Admin panel > Plugins: create, edit, pause and delete JavaScript plugins. Add `?noplugins` to a page address to switch them off.

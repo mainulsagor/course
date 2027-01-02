@@ -10,11 +10,14 @@
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
+<script src="js/plugins.js"></script>
 <script defer src="js/parallax.js"></script>
 <script src="js/topics.js"></script>
 <script src="js/exam-math.js"></script>
 <script src="js/exam-bank.js"></script>
 <script src="js/exam-vocab.js"></script>
+<script src="js/exam-timer.js"></script>
+<script src="js/pager.js"></script>
 <style>
 .q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px;min-width:0}
 .q legend{font-weight:700;padding:0 6px}
@@ -24,6 +27,7 @@
 .q .why{color:var(--muted);font-size:15px;margin:8px 0 0}
 .score{font:400 26px var(--display);text-align:center}
 .today-list{margin:0 0 14px;padding-left:20px}
+.clock{position:sticky;top:calc(var(--eu-top,64px) + 6px);z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:6px 14px;width:max-content;margin:0 0 12px;font-weight:700}
 .pend{color:#9a5b00;font-size:14px}
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
 .cat{padding:0;overflow:hidden;border:2px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);cursor:pointer;font:600 17px var(--body)}
@@ -81,10 +85,13 @@ addEventListener('eu-ready',function(){
   }
 
   /* ---- the exam paper: same flow as the daily quiz ---- */
-  function run(name,questions,r){
+  var stopClock=function(){};
+  function run(name,questions,r,minutes){
+    stopClock();
     var p=$('paper'); p.textContent=''; p.hidden=false; $('picker').hidden=true;
     var back=el('button','eu-small','‹ Back'); back.type='button'; back.onclick=function(){ show(tab) }; p.appendChild(back);
     p.appendChild(el('h2','',name));
+    var clock=el('p','clock'); p.appendChild(clock);
     var form=document.createElement('form'); p.appendChild(form);
     var items=questions.map(function(q,i){
       var f=el('fieldset','q'); f.appendChild(el('legend','',(i+1)+'. '+q[0]));
@@ -95,20 +102,22 @@ addEventListener('eu-ready',function(){
     });
     var send=el('button','eu-btn','উত্তর জমা দিন (Submit)'), res=el('p','score'); res.setAttribute('role','status'); form.append(send,res);
     form.onsubmit=function(e){
-      e.preventDefault(); if(send.hidden) return;
+      if(e) e.preventDefault(); if(send.hidden) return;
       var left=items.filter(function(it){return !it.f.querySelector('input:checked')}).length;
-      if(left && !confirm(left+'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?')) return;
+      if(e && left && !confirm(left+'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?')) return;
       var score=0;
       items.forEach(function(it){
         it.labels.forEach(function(l){ var x=l.firstChild; if(x.value===it.right) l.className='ok'; else if(x.checked) l.className='no'; if(x.checked&&x.value===it.right) score++ });
         it.f.disabled=true; it.why.hidden=false;
       });
-      send.hidden=true;
+      send.hidden=true; stopClock();
       res.textContent='আপনার স্কোর: '+score+' / '+items.length+' ('+Math.round(score/items.length*100)+'%)';
       EU.saveResult(name,score,items.length);
       res.scrollIntoView({behavior:'smooth',block:'center'});
     };
+    EU_paginate(form);
     scrollTo(0,0);
+    stopClock=EU_countdown(clock,minutes,function(){ form.onsubmit() });
   }
 
   /* ---- screens ---- */
@@ -118,12 +127,15 @@ addEventListener('eu-ready',function(){
   function daily(){
     var today=EU_today(), state=EU_plannerState(EU.user.id);
     var started=today>=EU_START;
-    var d=panel("Today's target exam", started?'আজকের টপিক এবং আগের বাকি থাকা (pending) টপিক থেকে ৩০টি পর্যন্ত প্রশ্ন।':'The study plan starts on '+EU_START+'.');
+    var d=panel("Today's target exam", started?'আজকের টপিক এবং আগের বাকি থাকা (pending) টপিক থেকে প্রশ্ন।':'The study plan starts on '+EU_START+'.');
+    var time=EU_timeSelect(), tl=el('label','','Time limit'); tl.appendChild(time); d.appendChild(tl);
+    var many=document.createElement('select'); many.id='dcount'; [30,50,100,150,200,300].forEach(function(n){var o=el('option',n+' questions'); o.value=n; many.appendChild(o)});
+    var ml=el('label','','Questions'); ml.appendChild(many); d.appendChild(ml);
     function exam(date){
       var list=EU_target(state,date), r=rng(date);
-      var qs=build(shuffle(list,r),30,r);
+      var qs=build(shuffle(list,r),+many.value,r);
       if(!qs.length) return alert('এই দিনের টপিকগুলোর প্রশ্ন এখনো যোগ হয়নি।');
-      run('Daily target '+date,qs,r);
+      run('Daily target '+date,qs,r,+time.value);
     }
     var list=EU_target(state,today);
     if(list.length){
@@ -147,7 +159,7 @@ addEventListener('eu-ready',function(){
     var d=panel(title,note), g=el('div','eu-grid'), count=document.createElement('select'), topic=document.createElement('select'), sub=document.createElement('select');
     function opt(sel,v,t){ var o=el('option','',t); o.value=v; sel.appendChild(o) }
     subjects.forEach(function(s){opt(sub,s,s)});
-    [10,20,30].forEach(function(n){opt(count,n,n+' questions')}); count.value='20';
+    [10,20,30,50,100,150,200,300,500].forEach(function(n){opt(count,n,n+' questions')}); count.value='20';
     function fill(){
       topic.textContent=''; opt(topic,'','All topics (mixed)');
       var s=sub.value; art.src='images/exam/'+s.toLowerCase().replace(/ /g,'-')+'.svg'; topicsOf(s).forEach(function(t){ if(s==='Math'||EU_BANK[t]) opt(topic,t,t) });
@@ -155,7 +167,7 @@ addEventListener('eu-ready',function(){
     }
     function label(text,node){ var l=el('label','',text); l.appendChild(node); g.appendChild(l); return l }
     var art=el('img','art'); art.alt=''; art.hidden=subjects.length<2; d.appendChild(art);
-    var sl=label('Subject',sub); sl.hidden=subjects.length<2; label('Topic',topic); label('Length',count);
+    var sl=label('Subject',sub); sl.hidden=subjects.length<2; label('Topic',topic); label('Questions',count); var time=EU_timeSelect(); label('Time limit',time);
     sub.onchange=fill; fill();
     var b=el('button','eu-btn','Start exam'); b.type='button';
     b.onclick=function(){
@@ -165,7 +177,7 @@ addEventListener('eu-ready',function(){
         : EU_BANK[s]||s==='Vocabulary'||s==='Analytical Ability'?[{subject:s,title:''}]
         : topicsOf(s).map(function(t){return {subject:s,title:t}});
       var qs=build(list,Number(count.value),r);
-      run((topic.value||s)+' exam',qs,r);
+      run((topic.value||s)+' exam',qs,r,+time.value);
     };
     var p=el('p'); p.appendChild(b); d.append(g,p);
   }
@@ -180,7 +192,7 @@ addEventListener('eu-ready',function(){
   }
 
   function show(name){
-    tab=name; history.replaceState(null,'','#'+name);
+    stopClock(); tab=name; history.replaceState(null,'','#'+name);
     $('paper').hidden=true; $('paper').textContent=''; $('picker').hidden=false; $('picker').textContent='';
     [].forEach.call($('tabs').children,function(b,i){b.setAttribute('aria-pressed',String(TABS[i][0]===name))});
     if(name==='daily') daily();

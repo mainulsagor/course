@@ -132,6 +132,10 @@
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/store.js"></script>
 <script src="../js/site.js"></script>
+<script src="../js/plugins.js"></script>
+<script src="../js/exam-timer.js"></script>
+<script src="../js/pager.js"></script>
+<script>addEventListener('eu-ready',function(){ EU_paginate(document); var close=EU_timerBar(function(){ submitQuiz() }); document.querySelector('.submit-btn').addEventListener('click',close) });</script>
 </head>
 <body class="eu-legacy pg-quiz">
 
