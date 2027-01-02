@@ -13,33 +13,6 @@ Demo admin: user name `admin`, password `Admin@12345`
 5. Upload the whole folder to GitHub. Register on your website with the user name you want for yourself.
 6. SQL Editor: `update public.profiles set role = 'admin' where username = 'yourname';`
 
-## IMPORTANT: update your live database first (version 8)
-Supabase > SQL Editor > New query > paste ALL of `database/update-v8.sql` > Run. Do this once, then upload the new files.
-Without it the new exams, courses, payments, plugins and saved mistakes cannot be saved.
-
-## Version 8: what is new
-- Exams menu: one page per subject (`exams.html?cat=math`, `ict`, ...), 100 exam cards per page with topic and title.
-- Admin panel > Exams: add an exam by typing or from PDF / HTML / text files (several files = several exams); add or rename subjects.
-- Daily target exam (`target.html`): any member makes an exam from their own PDF or HTML file.
-- Time limit starts at "No limit". After submitting: answer sheet with explanations, Print / Save as PDF, Download.
-- My mistakes (`mistakes.html`): wrong answers are saved; practise them again. A correct answer removes the question.
-- Planner: own plan + admin plan, pending carry-over, edit, delete, recycle bin. Admins edit the shared plan under "Admin plan".
-- Admin panel > Courses and payments: bKash, Nagad, Rocket numbers, approve payments, make courses with a price.
-- Admin panel > Plugins: add a .js file or paste code; pause, edit, download, delete. Sample: `plugins/exam-countdown.js`.
-
-### Question format
-    Question text
-    * right option
-    wrong option
-    wrong option
-    = explanation
-Leave an empty line between questions. Numbered questions with ক) খ) or A) B) options and "Answer: B" or an answer key are also read.
-Scanned PDFs and old Bangla fonts usually cannot be read as text; use "Read it with Gemini" (your own API key) and check the result.
-
-### Payments
-This is "send money, then submit the Transaction ID". The admin checks the money in the app and presses Approve.
-It is not an automatic gateway: that needs a merchant account from bKash / Nagad or a company such as SSLCommerz, plus server code.
-
 ## Who can do what
 | | Visitor | Member | Admin |
 |---|---|---|---|
@@ -68,7 +41,7 @@ To protect a quiz or story fully, upload it in the admin panel, tick "Only regis
 and remove the built-in copy (and its number in `js/config.js`).
 
 ## Notes
-- The planner and routine are saved to the member's account and in the browser.
+- The planner's topics and timer history stay in the member's browser. The routine is saved to their account.
 - Uploaded HTML pages should be a single file (styles and pictures inside it).
 
 ## Admin controls (version 4)
@@ -90,6 +63,13 @@ Already live? Run `database/update.sql` once in Supabase, then upload the new fi
 - Logo: images/logo.svg, or upload your own in Site settings.
 
 ## Menu, courses, packages, themes
-Admin panel tabs: Menu, Courses and payments, Themes and features. Each lets you add, edit, reorder and delete.
-Menu order is now set in the Menu tab. Courses are sold from Courses and payments.
+Admin panel tabs: Menu, Courses, Packages, Themes and features. Each lets you add, edit, reorder and delete.
+Menu order is now set in the Menu tab. Packages are a price list only: no online payment and no access locking.
 WordPress plugins cannot be installed on this site.
+
+## Exam section and rolling planner (version 11)
+- exams.html: Daily target exam (from the planner topics), Math, ICT and other subjects.
+- Already live? Run `database/update-v11.sql` once in Supabase, then upload the new files.
+- The schedule starts on the date `START` in `js/topics.js`. Unfinished topics stay pending and are added to the next day.
+- Admin panel > Create / Upload: choose an "Exam: ..." type to add your own exam.
+- Built-in questions are in `js/exam-math.js` (generated), `js/exam-bank.js` and `js/exam-vocab.js`.

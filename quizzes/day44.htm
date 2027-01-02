@@ -132,7 +132,6 @@
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/store.js"></script>
 <script src="../js/site.js"></script>
-<script src="../js/exam-core.js"></script>
 </head>
 <body class="eu-legacy pg-quiz">
 
@@ -154,7 +153,7 @@
         <div class="setup-group">
             <label for="timeLimit">সময়সীমা (মিনিট):</label>
             <select id="timeLimit">
-		<option value="0" selected>No limit</option>
+		<option value="180">No limit</option>
 
                 <option value="1">১ মিনিট</option>
                 <option value="5">৫ মিনিট</option>
@@ -195,14 +194,14 @@
         { q: "৪. What is the antonym of 'Accidental'?", opts: ["ক) Unplanned", "খ) Unforeseen", "গ) Intended, Planned", "ঘ) Random"], ans: "গ", exp: "Accidental (দুর্ঘটনাজনিত)-এর বিপরীত হলো Intended বা Planned।" },
         { q: "৫. 'Gratifying' শব্দের বাংলা অর্থ কোনটি?", opts: ["ক) হতাশাজনক", "খ) তৃপ্তিদায়ক, সন্তোষজনক", "গ) বিরক্তিকর", "ঘ) ক্ষতিকর"], ans: "খ", exp: "Gratifying অর্থ তৃপ্তিদায়ক বা সন্তোষজনক।" },
         { q: "৬. What is the synonym of 'Gracious'?", opts: ["ক) Rude", "খ) Unkind", "গ) Courteous, Kind", "ঘ) Cruel"], ans: "গ", exp: "Gracious মানে ভদ্র ও দয়ালু (Courteous, Kind)।" },
-        { q: "৭. 'Splendid' শব্দের সমার্থক শব্দ কোনটি?", opts: ["ক) Mediocre", "খ) Magnificent, Superb", "গ) Inferior", "ঘ) Poor"], ans: "খ", exp: "Splendid-এর সমার্থক Magnificent বা Superb।" },
+        { q: "৭. 'Splendid' শব্দের সমার্থক শব্দ কোনটি?", opts: ["কম) Mediocre", "খ) Magnificent, Superb", "গ) Inferior", "ঘ) Poor"], ans: "খ", exp: "Splendid-এর সমার্থক Magnificent বা Superb।" },
         { q: "৮. What is the antonym of 'Disgraceful'?", opts: ["ক) Shameful", "খ) Dishonorable", "গ) Honorable, Respectable", "ঘ) Bad"], ans: "গ", exp: "Disgraceful (ল লজ্জাজনক)-এর বিপরীত হলো সম্মানজনক (Honorable)।" },
         { q: "৯. 'Conceal' শব্দের অর্থ কী?", opts: ["ক) প্রকাশ করা", "খ) গোপন করা, লুকানো", "গ) উন্মোচন করা", "ঘ) দেখানো"], ans: "খ", exp: "Conceal অর্থ গোপন করা বা লুকানো।" },
-        { q: "১০. What is the antonym of 'Conciliate'?", opts: ["ক) Reconcile", "খ) Pacify", "গ) Antagonize, Alienate", "ঘ) Calm"], ans: "গ", exp: "Conciliate (শান্ত করা)-এর বিপরীত হলো Antagonize বা বিরোধ সৃষ্টি করা।" },
+        { q: "১০. What is the antonym of 'Conciliate'?", opts: ["কম) Reconcile", "খ) Pacify", "গ) Antagonize, Alienate", "ঘ) Calm"], ans: "গ", exp: "Conciliate (শান্ত করা)-এর বিপরীত হলো Antagonize বা বিরোধ সৃষ্টি করা।" },
         { q: "১১. 'Benevolent' শব্দের বাংলা অর্থ কী?", opts: ["ক) নিষ্ঠুর", "খ) হিতৈষী, দয়ালু", "গ) স্বার্থপর", "ঘ) অহংকারী"], ans: "খ", exp: "Benevolent মানে হিতৈষী বা দয়ালু।" },
         { q: "১২. What is the synonym of 'Curious'?", opts: ["ক) Indifferent", "খ) Apathetic", "গ) Inquisitive, Inquiring", "ঘ) Uninterested"], ans: "গ", exp: "Curious অর্থ কৌতূহলী বা অনুসন্ধানী (Inquisitive)।" },
         { q: "১৩. 'Flashy' শব্দের বিপরীত শব্দ (Antonym) কোনটি?", opts: ["ক) Ostentatious", "খ) Gaudy", "গ) Modest, Simple", "ঘ) Bright"], ans: "গ", exp: "Flashy (চটকদার)-এর বিপরীত হলো বিনম্র ও সাধারণ (Modest, Simple)।" },
-        { q: "১৪. What is the meaning of 'Velocity'?", opts: ["ক) গতি বা বেগ", "খ) স্থবিরতা", "গ) বিলম্ব", "ঘ) ধীরগতি"], ans: "ক", exp: "Velocity হলো নির্দিষ্ট দিকে কোনো কিছুর গতি বা বেগ।" },
+        { q: "১৪. What is the meaning of 'Velocity'?", opts: ["ক) গতি বা বেগ", "খ) স্থবিরতা", "গ) বিলম্ব", "ঘ) ধীরগতি"], ans: "কম", exp: "Velocity হলো নির্দিষ্ট দিকে কোনো কিছুর গতি বা বেগ।" },
         { q: "১৫. 'Doctrine' শব্দের বাংলা অর্থ কী?", opts: ["ক) ধর্মভ্রষ্টতা", "খ) মতবাদ, নীতি", "গ) অবিশ্বাস", "ঘ) সংশয়"], ans: "খ", exp: "Doctrine অর্থ দলীয় বা প্রাতিষ্ঠানিক মতবাদ ও নীতি।" },
         { q: "১৬. What is the synonym of 'Expound'?", opts: ["ক) Confuse", "খ) Obscure", "গ) Explain, Elucidate", "ঘ) Hide"], ans: "গ", exp: "Expound অর্থ বিশদভাবে ব্যাখ্যা করা বা পরিষ্কার করা।" },
         { q: "১৭. 'Confound' শব্দের অর্থ কী?", opts: ["ক) পরিষ্কার করা", "খ) বিভ্রান্ত করা, হতবুদ্ধি করা", "গ) ব্যাখ্যা করা", "ঘ) সমাধান করা"], ans: "খ", exp: "Confound অর্থ কাউকে বিভ্রান্ত বা হতবুদ্ধি করা।" },
@@ -215,9 +214,9 @@
         { q: "২৪. What is the meaning of 'Enlarge'?", opts: ["ক) ছোট করা", "খ) দীর্ঘায়িত করা, বড় করা", "গ) কমানো", "ঘ) সংকুচিত করা"], ans: "খ", exp: "Enlarge অর্থ কোনো কিছু বড় বা প্রশস্ত করা।" },
         { q: "২৫. Fill in the gaps: 'The sweater ____ after washing.' (Shrink)", opts: ["ক) expanded", "খ) enlarged", "গ) shrank", "ঘ) grew"], ans: "গ", exp: "পিডিএফ অনুযায়ী ধোয়ার পর সোয়েটার সংকুচিত বা ছোট হয়ে যায় (shrank)।" },
         { q: "২৬. 'Slip' শব্দের অর্থ নিচের কোনটি?", opts: ["ক) শক্ত করে ধরা", "খ) পিছলে পড়া / কথার ভুল", "গ) আক্রমণ করা", "ঘ) জয় করা"], ans: "খ", exp: "Slip অর্থ পিছলে পড়া বা অনিচ্ছাকৃতভাবে পিছলে যাওয়া।" },
-        { q: "২৭. What is the synonym of 'Pact'?", opts: ["ক) Disagreement", "খ) Conflict", "গ) Agreement, Treaty", "ঘ) Dispute"], ans: "গ", exp: "Pact মানে চুক্তি বা সমঝোতা (Agreement, Treaty)।" },
+        { q: "২৭. What is the synonym of 'Pact'?", opts: ["কম) Disagreement", "খ) Conflict", "গ) Agreement, Treaty", "ঘ) Dispute"], ans: "গ", exp: "Pact মানে চুক্তি বা সমঝোতা (Agreement, Treaty)।" },
         { q: "২৮. 'Expand' শব্দের অর্থ কী?", opts: ["ক) সংকুচিত করা", "খ) বিস্তৃত করা, প্রসারিত করা", "গ) কমানো", "ঘ) বন্ধ করা"], ans: "খ", exp: "Expand অর্থ বড় বা প্রসারিত করা।" },
-        { q: "২৯. What is the meaning of 'Repercussion'?", opts: ["ক) প্রতিক্রিয়া, পরিণতি", "খ) কারণ", "গ) উৎস", "ঘ) পূর্বসূরী"], ans: "ক", exp: "Repercussion হলো কোনো কাজের অনিচ্ছাকৃত প্রতিক্রিয়া বা পরিণতি।" },
+        { q: "২৯. What is the meaning of 'Repercussion'?", opts: ["কম) প্রতিক্রিয়া, পরিণতি", "খ) কারণ", "গ) উৎস", "ঘ) পূর্বসূরী"], ans: "কম", exp: "Repercussion হলো কোনো কাজের অনিচ্ছাকৃত প্রতিক্রিয়া বা পরিণতি।" },
         { q: "৩০. 'Aftermath' শব্দের বাংলা অর্থ কী?", opts: ["ক) পূর্ববর্তী ঘটনা", "খ) পরিণাম/ফলাফল, পরবর্তী অবস্থা", "গ) কারণ", "ঘ) সূচনা"], ans: "খ", exp: "Aftermath অর্থ কোনো অপকারী ঘটনার পরবর্তী পরিণতি বা ফলাফল।" },
         { q: "৩১. What is the synonym of 'Influence'?", opts: ["ক) Insignificance", "খ) Ineffectiveness", "গ) Impact, Effect", "ঘ) Weakness"], ans: "গ", exp: "Influence অর্থ প্রভাব বা কার্যকারিতা (Impact, Effect)।" },
         { q: "৩২. 'Inadvertent' শব্দের সমার্থক শব্দ কোনটি?", opts: ["ক) Intentional", "খ) Deliberate", "গ) Unintentional, Unplanned", "ঘ) Willful"], ans: "গ", exp: "Inadvertent-এর সমার্থক Unintentional বা Unplanned।" },
@@ -234,7 +233,7 @@
         { q: "৪৩. What is the synonym of 'Aftermath'?", opts: ["ক) Cause", "খ) Precursor", "গ) Outcome, Result", "ঘ) Origin"], ans: "গ", exp: "Aftermath-এর সমার্থক Outcome বা Result।" },
         { q: "৪৪. 'Gracious' শব্দের বিপরীত শব্দ কী?", opts: ["ক) Courteous", "খ) Kind", "গ) Rude, Unkind", "ঘ) Polite"], ans: "গ", exp: "Gracious-এর বিপরীত হলো Rude বা Unkind।" },
         { q: "৪৫. What is the antonym of 'Influence'?", opts: ["ক) Impact", "খ) Effect", "গ) Insignificance, Ineffectiveness", "ঘ) Power"], ans: "গ", exp: "Influence-এর বিপরীত গুরুত্বহীনতা বা কার্যহীনতা।" },
-        { q: "৪৬. Fill in the gaps: 'The two leaders signed a peace ____.' (Pact)", opts: ["ক) conflict", "খ) pact", "গ) disagreement", "ঘ) fight"], ans: "খ", exp: "দুই নেতা একটি শান্তি চুক্তি (peace pact) স্বাক্ষর করেন।" },
+        { q: "৪৬. Fill in the gaps: 'The two leaders signed a peace ____.' (Pact)", opts: ["কম) conflict", "খ) pact", "গ) disagreement", "ঘ) fight"], ans: "খ", exp: "দুই নেতা একটি শান্তি চুক্তি (peace pact) স্বাক্ষর করেন।" },
         { q: "৪৭. What is the synonym of 'Confound'?", opts: ["ক) Clarify", "খ) Explain", "গ) Baffle, Perplex", "ঘ) Clear"], ans: "গ", exp: "Confound-এর সমার্থক Baffle বা Perplex।" },
         { q: "৪৮. 'Multiple' শব্দের বিপরীত শব্দ কোনটি?", opts: ["ক) Numerous", "খ) Manifold", "গ) Single, Simple", "ঘ) Various"], ans: "গ", exp: "Multiple (বহুবিধ)-এর বিপরীত হলো একক বা সহজ (Single, Simple)।" },
         { q: "৪৯. What is the antonym of 'Enlarge'?", opts: ["ক) Expand", "খ) Amplify", "গ) Shrink, Reduce", "ঘ) Grow"], ans: "গ", exp: "Enlarge (বড় করা)-এর বিপরীত হলো Shrink বা Reduce (সংকুচিত করা)।" },
@@ -242,13 +241,6 @@
     ];
 
     let timerInterval;
-    /* use the time limit chosen on the Daily quiz page */
-    addEventListener('eu-ready', function () {
-        var t = parseInt(new URLSearchParams(location.search).get('timer'), 10), sel = document.getElementById('timeLimit');
-        if (!(t > 0)) return;
-        if (!sel.querySelector('option[value="' + t + '"]')) sel.add(new Option(t + ' min', t));
-        sel.value = t;
-    });
     let timeLeft = 600; // default 10 mins
 
     function startExam() {
@@ -289,8 +281,7 @@
         });
 
         // Start Timer
-        if (timeMin > 0) startTimer();
-        else document.getElementById('time').innerText = 'No limit';
+        startTimer();
     }
 
     function startTimer() {
@@ -369,14 +360,6 @@
         `;
 
         EU.saveResult('Day 44', correctCount, totalQ);
-        /* save wrong answers, add print/download */
-        EUX.afterLegacy('Day 44', Array.from(questionBoxes).map(function (box) {
-            var labels = Array.from(box.querySelectorAll('label')), inputs = labels.map(function (l) { return l.querySelector('input'); });
-            var why = box.querySelector('.explanation');
-            return { q: box.querySelector('.question-title').textContent.trim(), o: labels.map(function (l) { return l.textContent.trim(); }),
-                a: inputs.findIndex(function (i) { return i.value === box.getAttribute('data-correct'); }),
-                user: inputs.findIndex(function (i) { return i.checked; }), e: why ? why.textContent.replace(/^[\s\S]*?ব্যাখ্যা:/, '').trim() : '' };
-        }), resultSection);
         resultSection.scrollIntoView({ behavior: 'smooth' });
     }
 </script>

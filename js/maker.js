@@ -26,6 +26,6 @@ window.EU_build = function (kind, title, body) {
       (why ? '<p class="why" hidden>' + esc(why) + '</p>' : '') + '</fieldset>';
   }).join('');
   return head + '<form>' + qs + '<button>Submit</button><h2 id="r"></h2></form><script>' +
-    'document.querySelector("form").onsubmit=function(e){e.preventDefault();var s=0,f=document.querySelectorAll("fieldset"),k=[];f.forEach(function(x){var a=+x.dataset.a,p=x.querySelector("input:checked"),l=x.querySelectorAll("label");l[a].className="ok";k.push(p?+p.value:-1);if(p){if(+p.value===a)s++;else l[+p.value].className="no"}var w=x.querySelector(".why");if(w)w.hidden=false;x.disabled=true});' +
-    'document.querySelector("button").hidden=true;document.getElementById("r").textContent="Your score: "+s+" of "+f.length;parent.postMessage({eu:"result",score:s,total:f.length,picks:k},"*")}</scr' + 'ipt></body></html>';
+    'document.querySelector("form").onsubmit=function(e){e.preventDefault();var s=0,f=document.querySelectorAll("fieldset");f.forEach(function(x){var a=+x.dataset.a,p=x.querySelector("input:checked"),l=x.querySelectorAll("label");l[a].className="ok";if(p){if(+p.value===a)s++;else l[+p.value].className="no"}var w=x.querySelector(".why");if(w)w.hidden=false;x.disabled=true});' +
+    'document.querySelector("button").hidden=true;document.getElementById("r").textContent="Your score: "+s+" of "+f.length;parent.postMessage({eu:"result",score:s,total:f.length},"*")}</scr' + 'ipt></body></html>';
 };

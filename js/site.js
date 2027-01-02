@@ -13,7 +13,7 @@
     var dm = /^quizzes\/day(\d+)\.htm$/.exec(file);
     if (dm && (s.hiddenDays || []).indexOf(+dm[1]) >= 0 && !EU.isAdmin()) { location.replace(EU.root + 'days.html'); return; }
     if (key === 'admin.html' && !EU.isAdmin()) { location.replace(EU.root + 'login.html?next=' + next); return; }
-    if ((['account.html', 'exam.html', 'target.html', 'mistakes.html', 'upgrade.html'].indexOf(key) >= 0 || s.membersOnly.indexOf(key) >= 0) && !EU.user) { location.replace(EU.root + 'login.html?members=1&next=' + next); return; }
+    if ((key === 'account.html' || key === 'exams.html' || s.membersOnly.indexOf(key) >= 0) && !EU.user) { location.replace(EU.root + 'login.html?members=1&next=' + next); return; }
 
     var bar = el('div', 'eu-header'), inner = el('div', 'eu-bar');
     var brand = el('a', 'eu-brand'); brand.href = EU.root + 'index.html';
@@ -39,16 +39,9 @@
     var open = null;
     function close() { if (open) { open.classList.remove('eu-show'); open.firstChild.setAttribute('aria-expanded', 'false'); open = null; } }
     var groups = (s.menu && s.menu.length ? s.menu : EU_defaultMenu()).map(function (g) { return Object.assign({}, g); });
-    /* always there, even if the admin saved a custom menu */
-    var cats = s.examCats && s.examCats.length ? s.examCats : [{ id: 'math', name: 'Math' }, { id: 'ict', name: 'ICT' }];
-    var pay = (s.plugins || {}).pay;
-    groups.splice(0, 0, { title: 'Exams', footText: 'All subjects', footLink: 'exams.html', items: cats.slice(0, 8).map(function (c) {
-      return { title: c.name + ' exam', desc: 'Daily exams by topic', link: 'exams.html?cat=' + encodeURIComponent(c.id) };
-    }).concat([
-      { title: 'Daily target exam', desc: 'Make an exam from your PDF or HTML', link: 'target.html' },
-      { title: 'My mistakes', desc: 'Practise wrong answers again', link: 'mistakes.html' }]) });
-    if (pay && pay.on) groups.push({ title: 'Buy course', footText: '', footLink: '', items: [
-      { title: 'Courses', desc: 'Lessons in a set order', link: 'courses.html' }, { title: 'Pay with bKash, Nagad, Rocket', desc: 'Send money and submit the TrxID', link: 'upgrade.html' }] });
+    // a menu saved before the exam section existed still gets the link
+    if (groups.length && !groups.some(function (g) { return (g.items || []).some(function (i) { return i.link === 'exams.html'; }); }))
+      groups[0] = Object.assign({}, groups[0], { items: [{ title: 'Exam section', desc: 'Daily target, Math, ICT and more', link: 'exams.html' }].concat(groups[0].items || []) });
     var extra = EU.items.filter(function (i) { return i.kind === 'page'; }).map(function (i) { return { title: i.title, desc: '', link: 'view.html?id=' + i.id }; });
     if (extra.length) groups.push({ title: 'More', items: extra });
     groups.forEach(function (g) {
@@ -65,8 +58,7 @@
       top.onclick = function () { var was = open === wrap; close(); if (!was) { wrap.classList.add('eu-show'); top.setAttribute('aria-expanded', 'true'); open = wrap; } };
       wrap.append(top, panel); nav.appendChild(wrap);
     });
-    if (pay && pay.on && (pay.plans || []).length) link('Pricing', 'upgrade.html');
-    else if ((s.packages || []).length) link('Pricing', 'packages.html');
+    if ((s.packages || []).length) link('Pricing', 'packages.html');
     document.addEventListener('click', function (e) { if (open && !open.contains(e.target)) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     if (EU.isAdmin()) link('Admin panel', 'admin.html', 'eu-account');
@@ -98,32 +90,9 @@
     html.style.setProperty('--eu-top', bar.offsetHeight + 'px');
     html.classList.remove('eu-wait');
     dispatchEvent(new Event('eu-ready'));
-    EU_runPlugins(file);
     dispatchEvent(new Event('resize'));
   });
 })();
-
-/* JavaScript plugins added in Admin panel > Plugins. They are skipped on the admin panel,
-   so a broken plugin can always be paused. Add ?noplugins to any address to switch them off. */
-window.EU_runPlugins = function (file) {
-  if (file.indexOf('admin.html') === 0 || /[?&]noplugins/.test(location.search)) return;
-  setTimeout(function () {
-    EU.contentRows('plugin:').forEach(function (row) {
-      var p = row.data;
-      if (!p.on) return;
-      var site = {
-        page: file, user: EU.user, isAdmin: EU.isAdmin(), settings: EU.settings, el: window.EU_el,
-        addNotice: function (text) { var n = EU_el('div', 'eu-notice', text); var h = document.querySelector('.eu-header'); if (h) h.appendChild(n); return n; },
-        addMenuLink: function (title, href) { var nav = document.querySelector('.eu-nav'); if (!nav) return null; var a = EU_el('a', '', title); a.href = href; nav.appendChild(a); return a; },
-        addBox: function (title) { var box = EU_el('div', 'eu-panel eu-plugin'); if (title) box.appendChild(EU_el('h2', '', title)); var host = document.querySelector('.eu-wrap, .shell, main') || document.body; host.appendChild(box); return box; },
-        load: function (key, fallback) { try { var v = localStorage.getItem('eu_pl_' + row.key + '_' + key); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
-        save: function (key, value) { try { localStorage.setItem('eu_pl_' + row.key + '_' + key, JSON.stringify(value)); } catch (e) {} }
-      };
-      var failed = function (e) { console.error('Plugin "' + p.name + '" failed:', e); };
-      try { var r = new Function('site', p.code)(site); if (r && r.catch) r.catch(failed); } catch (e) { failed(e); }
-    });
-  }, 0);
-};
 
 /* Table of exam results, used by My account and the admin panel. */
 window.EU_resultTable = function (table, list) {
@@ -146,6 +115,7 @@ window.EU_halls = function (saved) {
     ['days', 'A hundred days', 'One vocabulary test a day, with your score and an explanation for every answer.', 'Choose a day', 'images/ancient-scrolls.jpg'],
     ['barrons', "Barron's 333", 'Synonyms, antonyms and fill-in-the-gap questions. Set your own length and timer.', 'Start an exam', 'images/greek-philosophy.jpg'],
     ['wordsmart', 'Word Smart', '1,800 questions, word to meaning and meaning to word, with instant feedback.', 'Start a quiz', 'images/ancient-map.jpg'],
+    ['exams', 'Exam hall', 'Daily target, Math, ICT and other exams with scores and answers.', 'Take an exam', 'images/exam/daily.svg'],
     ['planner', 'The candle hour', "Plan today's topics, time your study and send finished work to revision.", 'Open the planner', 'images/alo.jpg']
   ].map(function (d) { return { id: d[0], name: d[1], title: d[1], text: d[2], button: d[3], original: d[4], image: '', hidden: false }; });
   var out = [];
@@ -158,18 +128,11 @@ window.EU_BN = `Home=হোম
 Stories=গল্প
 Daily quiz=দৈনিক কুইজ
 Exams=পরীক্ষা
-All subjects ›=সব বিষয় ›
-Math exam=গণিত পরীক্ষা
-ICT exam=আইসিটি পরীক্ষা
-English exam=ইংরেজি পরীক্ষা
-Bangla exam=বাংলা পরীক্ষা
-General Knowledge exam=সাধারণ জ্ঞান পরীক্ষা
-Daily exams by topic=বিষয়ভিত্তিক দৈনিক পরীক্ষা
-Daily target exam=দৈনিক লক্ষ্য পরীক্ষা
-Make an exam from your PDF or HTML=আপনার PDF বা HTML থেকে পরীক্ষা
-My mistakes=আমার ভুল উত্তর
-Practise wrong answers again=ভুল প্রশ্নগুলো আবার দিন
-Buy course=কোর্স কিনুন
+Exam hall=পরীক্ষা কক্ষ
+Take an exam=পরীক্ষা দিন
+Daily target, Math, ICT and other exams with scores and answers.=দৈনিক লক্ষ্য, গণিত, আইসিটি ও অন্যান্য পরীক্ষা, স্কোর ও উত্তরসহ।
+Exam section=পরীক্ষা বিভাগ
+Daily target, Math, ICT and more=দৈনিক লক্ষ্য, গণিত, আইসিটি ও অন্যান্য
 Flashcards=ফ্ল্যাশকার্ড
 Practise=অনুশীলন
 Learn=শিখুন
@@ -378,7 +341,7 @@ window.EU_defaultMenu = function () {
   var i = function (title, desc, link) { return { title: title, desc: desc, link: link }; };
   return [
     { title: 'Practise', footText: 'See all daily quizzes', footLink: 'days.html', items: [
-      i('Daily quiz', 'One vocabulary test for each day', 'days.html'), i("Barron's 333", 'Synonyms, antonyms and gaps', 'barrons.html'),
+      i('Daily quiz', 'One vocabulary test for each day', 'days.html'), i('Exam section', 'Daily target, Math, ICT and more', 'exams.html'), i("Barron's 333", 'Synonyms, antonyms and gaps', 'barrons.html'),
       i('Word Smart', '1,800 questions with instant feedback', 'wordsmart.html'), i('Grammar', 'Short drills with explanations', 'grammar.html')] },
     { title: 'Learn', footText: 'See all courses', footLink: 'courses.html', items: [
       i('Courses', 'Lessons in a set order', 'courses.html'), i('Stories', 'Read and meet new words', 'stories.html'),

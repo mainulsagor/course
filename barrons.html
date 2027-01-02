@@ -27,7 +27,6 @@ button{border:0;border-radius:10px;padding:12px 18px;background:var(--blue);colo
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
-<script src="js/exam-core.js"></script>
 </head>
 <body class="eu-legacy pg-barrons">
 <header><h1>📘 Barron's GRE Vocabulary Quiz</h1><p>666 multiple-choice questions • Synonyms • Antonyms • Fill in the Gaps</p></header>
@@ -105,8 +104,6 @@ function submitExam(auto=false){
  $('exam').classList.add('hidden');$('results').classList.remove('hidden');
  const pct=Math.round(correct/examQuestions.length*100);
  EU.saveResult("Barron's 333",correct,examQuestions.length);
- $('results').querySelector('.x-actions')?.remove();
- EUX.afterLegacy("Barron's 333",examQuestions.map(q=>({q:q.prompt,o:q.options,a:q.answer,user:answers[q.id]??-1,e:q.explanation||''})),$('results').querySelector('.panel'));
  const candidate=$('candidate').value.trim();
  $('resultIntro').textContent=(candidate?`Candidate: ${candidate} • `:'')+`Submitted ${new Date().toLocaleString()}${auto?' • Automatically submitted because time expired.':''}`;
  $('metrics').innerHTML=`<div class="metric"><strong>${correct}</strong>Correct</div><div class="metric"><strong>${wrong}</strong>Wrong (answered)</div><div class="metric"><strong>${unanswered}</strong>Unanswered</div><div class="metric"><strong>${correct}/${examQuestions.length}</strong>Marks</div><div class="metric"><strong>${pct}%</strong>Percentage</div>`;

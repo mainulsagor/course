@@ -51,7 +51,7 @@
       <h1 id="heroTitle">Eudaimonia</h1>
       <p id="heroText">A quiet hall for words, stories and daily practice.</p>
       <form class="find" id="find" role="search"><input id="q" list="places" placeholder="Search practice" aria-label="Search the website"><datalist id="places"></datalist><button class="eu-btn">Search</button></form>
-      <div class="chips"><a id="today" href="days.html">Latest daily quiz</a><a href="vocabulary_flashcards_final.html">Flashcards</a><a href="grammar.html">Grammar</a><a href="stories.html">Stories</a></div>
+      <div class="chips"><a id="today" href="days.html">Latest daily quiz</a><a href="exams.html">Exam section</a><a href="vocabulary_flashcards_final.html">Flashcards</a><a href="grammar.html">Grammar</a><a href="stories.html">Stories</a></div>
     </div>
   </div>
   <h2 class="title">Choose what to practise</h2>
@@ -60,6 +60,7 @@
     <section data-hall="days" class="hall"><img src="images/ancient-scrolls.jpg" alt=""><div><h2></h2><p></p><a class="eu-btn" href="days.html"></a></div></section>
     <section data-hall="barrons" class="hall"><img src="images/greek-philosophy.jpg" alt=""><div><h2></h2><p></p><a class="eu-btn" href="barrons.html"></a></div></section>
     <section data-hall="wordsmart" class="hall"><img src="images/ancient-map.jpg" alt=""><div><h2></h2><p></p><a class="eu-btn" href="wordsmart.html"></a></div></section>
+    <section data-hall="exams" class="hall"><img src="images/exam/daily.svg" alt=""><div><h2></h2><p></p><a class="eu-btn" href="exams.html"></a></div></section>
     <section data-hall="planner" class="hall"><img src="images/alo.jpg" alt=""><div><h2></h2><p></p><a class="eu-btn" href="planner.html"></a></div></section>
   </div>
   <h2 class="title">How it works</h2>
@@ -88,7 +89,7 @@ addEventListener('eu-ready',function(){
   if(s.heroImage) document.querySelector('.hero .eu-par').src=s.heroImage;
   var days=c.days.filter(function(n){return (s.hiddenDays||[]).indexOf(n)<0}).map(function(n){return {n:n,h:'quizzes/day'+n+'.htm'}}).concat(EU.items.filter(function(i){return i.kind==='day'}).map(function(i){return {n:i.number,h:'view.html?id='+i.id}})).sort(function(a,b){return a.n-b.n});
   if(days.length) $('today').href=days[days.length-1].h;
-  var shown=['index.html','stories.html','days.html','barrons.html','wordsmart.html','planner.html'];
+  var shown=['index.html','stories.html','days.html','barrons.html','wordsmart.html','planner.html','exams.html'];
   var list=c.pages.filter(function(p){return shown.indexOf(p.file)<0&&s.hiddenMenu.indexOf(p.file)<0}).map(function(p){return {t:p.title,h:p.file}})
     .concat(EU.items.filter(function(i){return i.kind==='page'}).map(function(i){return {t:i.title,h:'view.html?id='+i.id}}));
   if(!EU.user) list.unshift({t:'Register free',h:'login.html?register=1',d:'Take exams, make your own flashcards and routine'});

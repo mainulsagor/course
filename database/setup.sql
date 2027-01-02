@@ -28,7 +28,7 @@ $$ select exists (select 1 from public.profiles where id = auth.uid() and role =
 create table public.settings (id int primary key check (id = 1), data jsonb not null);
 create table public.items (
   id uuid primary key default gen_random_uuid(),
-  kind text not null check (kind in ('page','day','story')),
+  kind text not null check (kind in ('page','day','story','exam-daily','exam-math','exam-ict','exam-other')),
   title text not null, number int, members_only boolean not null default false,
   path text not null, created_at timestamptz not null default now()
 );

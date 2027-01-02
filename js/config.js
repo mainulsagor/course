@@ -13,13 +13,14 @@ window.EU_CONFIG = {
     heroTitle: "Eudaimonia",
     heroText: "A quiet hall for words, stories and daily practice.",
     heroImage: "",
-    membersOnly: ["quiz", "barrons.html", "wordsmart.html", "planner.html"],
+    membersOnly: ["quiz", "barrons.html", "wordsmart.html", "planner.html", "exams.html"],
     hiddenMenu: []
   },
   pages: [
     { title: "Home", file: "index.html" },
     { title: "Stories", file: "stories.html" },
     { title: "Daily quiz", file: "days.html" },
+    { title: "Exams", file: "exams.html" },
     { title: "Barron's 333", file: "barrons.html" },
     { title: "Word Smart", file: "wordsmart.html" },
     { title: "Flashcards", file: "vocabulary_flashcards_final.html" },

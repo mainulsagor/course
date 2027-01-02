@@ -14,7 +14,6 @@
 <script src="js/blocks.js"></script>
 <script src="js/maker.js"></script>
 <script src="js/manage.js"></script>
-<script src="js/exam-core.js"></script>
 </head>
 <body class="eu-page">
 <div class="eu-banner eu-par-box">
@@ -30,39 +29,10 @@
 </section>
 <section data-tab="Create" hidden>
   <form class="eu-panel" id="mk"><h2 id="mkh">Create a quiz or page</h2><div class="eu-grid">
-    <label>What<select id="mkind"><option value="day">Day quiz</option><option value="quiz">Other quiz (in the menu)</option><option value="text">Text page (in the menu)</option></select></label>
+    <label>What<select id="mkind"><option value="day">Day quiz</option><option value="quiz">Other quiz (in the menu)</option><option value="text">Text page (in the menu)</option><option value="exam-daily">Exam: Daily target</option><option value="exam-math">Exam: Math</option><option value="exam-ict">Exam: ICT</option><option value="exam-other">Exam: Other</option></select></label>
     <label id="mnl">Day number<input type="number" id="mnum" min="1" max="999"></label>
     <label id="mtl" hidden>Title<input type="text" id="mtitle" maxlength="40"></label></div>
-    <label id="mbl">Questions</label>
-    <!-- Auto-Generate Quiz from PDF / Image -->
-<div style="border: 1px solid #d1d5db; padding: 14px; border-radius: 10px; margin-bottom: 16px; background: #f9fafb;">
-  <h3 style="margin-top: 0;">Auto-generate from PDF & Answer Photo</h3>
-  
-  <label style="display:block; margin-bottom:6px; font-weight:600;">
-    Gemini API Key (saved in your browser only)
-  </label>
-  <input type="password" id="geminiApiKey" placeholder="Paste your Gemini API key here" 
-         style="width:100%; padding:8px; margin-bottom:10px; border:1px solid #ccc; border-radius:6px;" />
-
-  <label style="display:block; margin-bottom:6px; font-weight:600;">
-    1. Upload Question PDF (optional)
-  </label>
-  <input type="file" id="quizPdfInput" accept="application/pdf" style="margin-bottom:10px;" />
-
-  <label style="display:block; margin-bottom:6px; font-weight:600;">
-    2. Upload Answer Key / Question Photo(s) (optional)
-  </label>
-  <input type="file" id="quizImgInput" accept="image/*" multiple style="margin-bottom:10px;" />
-
-  <button type="button" id="generateQuizBtn" 
-          style="background:#14532d; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:600;">
-    Generate Quiz
-  </button>
-  <p id="autoQuizStatus" style="margin-top:8px; font-size:14px; color:#374151;"></p>
-</div>
-    
-    
-    <p class="eu-note" id="mhelp">One block per question, with an empty line between blocks. First line: the question. Then the options, one per line, with * before the right one. A line starting with = is the explanation.</p>
+    <label id="mbl">Questions</label><p class="eu-note" id="mhelp">One block per question, with an empty line between blocks. First line: the question. Then the options, one per line, with * before the right one. A line starting with = is the explanation.</p>
     <textarea id="mbody" rows="12" placeholder="Meaning of Abate?&#10;* decrease&#10;increase&#10;remain&#10;= Abate means to become less."></textarea>
     <div id="mblocks" hidden></div>
     <label style="font-weight:400"><input type="checkbox" id="mmem" checked> Only registered members can open it</label>
@@ -72,16 +42,21 @@
   <div class="eu-panel"><h2>Top menu</h2><p class="eu-note">Each group is a dropdown. Add, edit, drag or delete. A link can be a page such as days.html or a full https:// address.</p><div id="menuE"></div></div>
   <p><button type="button" class="eu-btn" id="menusave">Save</button> <button type="button" class="eu-small" id="menureset">Use the original menu</button></p><p class="eu-ok" id="menumsg" role="status"></p>
 </section>
-<section data-tab="Exams" hidden></section>
-<section data-tab="Courses and payments" hidden></section>
-<section data-tab="Plugins" hidden></section>
+<section data-tab="Courses" hidden>
+  <div class="eu-panel"><h2>Courses</h2><p class="eu-note">First make lessons in Create or Pages and files. Then add their links here (use View to find the address, for example view.html?id=...).</p><div id="courseE"></div></div>
+  <p><button type="button" class="eu-btn" id="coursesave">Save</button> <a class="eu-small" href="courses.html">View page</a></p><p class="eu-ok" id="coursemsg" role="status"></p>
+</section>
+<section data-tab="Packages" hidden>
+  <div class="eu-panel"><h2>Packages and prices</h2><p class="eu-note">Visitors contact you to buy. There is no online payment, and a package does not lock or unlock content.</p><div id="packE"></div></div>
+  <p><button type="button" class="eu-btn" id="packsave">Save</button> <a class="eu-small" href="packages.html">View page</a></p><p class="eu-ok" id="packmsg" role="status"></p>
+</section>
 <section data-tab="Themes and features" hidden>
   <div class="eu-panel"><h2>Theme</h2><label>Active theme<select id="theme"></select></label><h3 style="margin-top:20px">Your own themes</h3><div id="themeE"></div></div><div class="eu-panel"><h2>Features</h2><label>Notice bar at the top (empty = off)<input type="text" id="notice" maxlength="160"></label><label class="eu-inline"><input type="checkbox" id="bangla"> Show the Bangla / English button</label><p class="eu-note">WhatsApp button and logo are in Site settings.</p></div>
   <p><button type="button" class="eu-btn" id="looksave">Save</button> </p><p class="eu-ok" id="lookmsg" role="status"></p>
 </section>
 <section data-tab="Pages and files">
   <form class="eu-panel" id="add"><h2>Upload</h2><div class="eu-grid">
-    <label>What<select id="kind"><option value="page">New page (HTML)</option><option value="day">Day quiz (HTML)</option><option value="story">Story (PDF)</option></select></label>
+    <label>What<select id="kind"><option value="page">New page (HTML)</option><option value="day">Day quiz (HTML)</option><option value="story">Story (PDF)</option><option value="exam-daily">Exam: Daily target (HTML)</option><option value="exam-math">Exam: Math (HTML)</option><option value="exam-ict">Exam: ICT (HTML)</option><option value="exam-other">Exam: Other (HTML)</option></select></label>
     <label>File<input type="file" id="file" required></label>
     <label id="tl">Menu name<input type="text" id="title" maxlength="40"></label>
     <label id="nl" hidden>Day or story number<input type="number" id="num" min="1" max="999"></label></div>
@@ -162,7 +137,7 @@ addEventListener('eu-ready',function(){
     if(k!=='day'&&!title) return m.textContent='Enter a title.';
     try{
       var html=EU_build(k,title,k==='text'?pageEd.get():$('mbody').value);
-      var old=editing, it={kind:k==='day'?'day':'page',title:title,number:k==='day'?n:null,members_only:$('mmem').checked};
+      var old=editing, it={kind:k==='day'?'day':/^exam-/.test(k)?k:'page',title:title,number:k==='day'?n:null,members_only:$('mmem').checked};
       var clash=k==='day'&&EU.items.some(function(x){return x.kind==='day'&&x.number===n&&(!old||x.id!==old.id)});
       if(clash&&!confirm('Day '+n+' already exists. Replace it?')) return;
       m.textContent='Publishing';
@@ -173,15 +148,16 @@ addEventListener('eu-ready',function(){
   };
   mode();
 
-  $('kind').onchange=function(){var p=this.value==='page'; $('tl').hidden=!p; $('nl').hidden=p; $('mem').checked=this.value==='day'};
+  $('kind').onchange=function(){var p=this.value==='page'||/^exam-/.test(this.value); $('tl').hidden=!p; $('nl').hidden=p; $('mem').checked=this.value!=='page'&&this.value!=='story'};
   $('add').onsubmit=async function(e){
     e.preventDefault(); var kind=$('kind').value, f=$('file').files[0], m=$('am'), n=parseInt($('num').value,10), title=$('title').value.trim();
     if(kind==='story'?!/\.pdf$/i.test(f.name):!/\.html?$/i.test(f.name)) return m.textContent=kind==='story'?'Choose a .pdf file.':'Choose an .html file.';
-    if(kind==='page'&&!title) return m.textContent='Enter a menu name.';
-    if(kind!=='page'&&!(n>0)) return m.textContent='Enter the number.';
+    var named=kind==='page'||/^exam-/.test(kind);
+    if(named&&!title) return m.textContent='Enter a menu name.';
+    if(!named&&!(n>0)) return m.textContent='Enter the number.';
     m.textContent='Uploading';
     try{
-      await EU.addItem({kind:kind,title:kind==='page'?title:(kind==='day'?'Day ':'Story ')+n,number:kind==='page'?null:n,members_only:$('mem').checked},f);
+      await EU.addItem({kind:kind,title:named?title:(kind==='day'?'Day ':'Story ')+n,number:named?null:n,members_only:$('mem').checked},f);
       location.reload();
     }catch(err){m.textContent=err.message}
   };
@@ -222,6 +198,10 @@ addEventListener('eu-ready',function(){
   var menuE=EU_list($('menuE'),menuSpec,EU.settings.menu&&EU.settings.menu.length?EU.settings.menu:EU_defaultMenu(),pic);
   saver('menu',function(n){n.menu=menuE.get()});
   $('menureset').onclick=function(){ menuE.set(EU_defaultMenu()); $('menumsg').textContent='Original menu loaded. Press Save to keep it.' };
+  var courseE=EU_list($('courseE'),{name:'Course',fields:[title,{key:'desc',label:'Description',type:'area'},{key:'image',label:'Picture',type:'image'},{key:'lessons',label:'Lessons',type:'list',spec:{name:'Lesson',fields:[title,link]}}]},EU.settings.courses,pic);
+  saver('course',function(n){n.courses=courseE.get()});
+  var packE=EU_list($('packE'),{name:'Package',fields:[title,{key:'price',label:'Price',hint:'৳500 per month'},{key:'features',label:'What is included (one per line)',type:'area'},{key:'button',label:'Button text',hint:'Contact us'},{key:'link',label:'Button link (empty = your WhatsApp)'}]},EU.settings.packages,pic);
+  saver('pack',function(n){n.packages=packE.get()});
   var themeE=EU_list($('themeE'),{name:'Theme',fields:[title,{key:'accent',label:'Button colour',type:'color'},{key:'dark',label:'Dark colour (footer, tiles)',type:'color'}]},EU.settings.themes,pic);
   function themeOptions(){ var sel=$('theme'); sel.textContent=''; EU_THEMES.concat(EU.settings.themes||[]).forEach(function(t){var o=el('option','',t.title); o.value=t.id; sel.appendChild(o)}); sel.value=EU.settings.theme||'green'; if(!sel.value) sel.value='green' }
   themeOptions(); $('notice').value=EU.settings.notice||''; $('bangla').checked=!EU.settings.noBangla;
@@ -290,8 +270,5 @@ addEventListener('eu-ready',function(){
   }
 });
 </script>
-
-  <script src="js/admin-extra.js"></script>
-  <script src="auto-quiz.js"></script>
 </body>
 </html>

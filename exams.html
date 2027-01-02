@@ -3,85 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exams | Eudaimonia</title>
+<title>Exam section | Eudaimonia</title>
+<meta name="description" content="Daily target, Math, ICT and other exams.">
 <link rel="stylesheet" href="css/site.css">
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
-<script src="js/exam-core.js"></script>
+<script defer src="js/parallax.js"></script>
+<script src="js/topics.js"></script>
+<script src="js/exam-math.js"></script>
+<script src="js/exam-bank.js"></script>
+<script src="js/exam-vocab.js"></script>
+<style>
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px;min-width:0}
+.q legend{font-weight:700;padding:0 6px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:400;margin:4px 0}
+.q label input{width:auto;margin:6px 0 0;flex:none}
+.q label.ok{background:#dff0df;color:#14532d}.q label.no{background:#f8dfe2;color:#8a1c2b}
+.q .why{color:var(--muted);font-size:15px;margin:8px 0 0}
+.score{font:400 26px var(--display);text-align:center}
+.today-list{margin:0 0 14px;padding-left:20px}
+.pend{color:#9a5b00;font-size:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.cat{padding:0;overflow:hidden;border:2px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);cursor:pointer;font:600 17px var(--body)}
+.cat img{display:block;width:100%;aspect-ratio:20/11;object-fit:cover}
+.cat span{display:block;padding:8px}
+.cat[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.art{display:block;width:100%;max-width:400px;aspect-ratio:20/11;border-radius:12px;margin:0 auto 16px}
+</style>
 </head>
 <body class="eu-page">
+<div class="eu-banner eu-par-box">
+  <img class="eu-par" data-speed="0.25" src="images/greek-philosophy.jpg" alt="">
+  <div><h1>Exam section</h1><p>Daily target, Math, ICT and other exams.</p></div>
+</div>
 <div class="eu-wrap">
-  <h1 id="head">Exams</h1>
-  <p class="eu-note" id="intro"></p>
-  <nav class="x-cats noprint" id="cats" aria-label="Exam subjects"></nav>
-  <div id="tools" class="x-tools" hidden>
-    <input type="search" id="q" placeholder="Search title or topic" aria-label="Search title or topic">
-    <select id="topic" aria-label="Topic"></select>
-  </div>
-  <div class="x-cards" id="list"></div>
-  <div class="x-pager" id="pager"></div>
+  <div class="cats" id="tabs"></div>
+  <section id="picker"></section>
+  <section id="paper" hidden></section>
 </div>
 <script>
-addEventListener('eu-ready', async function () {
-  var $ = function (i) { return document.getElementById(i); }, el = EUX.el, PER = 100;
-  var cats = EUX.cats(), params = new URLSearchParams(location.search), cat = cats.find(function (c) { return c.id === params.get('cat'); });
-  var all = [];
-  try { all = (await EU.content('exam:')).map(function (r) { return Object.assign({ id: r.key.slice(5) }, r.data); }); }
-  catch (e) { $('list').textContent = 'Exams could not be loaded. The site owner must run database/update-v8.sql in Supabase. (' + e.message + ')'; return; }
+addEventListener('eu-ready',function(){
+  var $=function(i){return document.getElementById(i)}, el=EU_el;
+  var TABS=[['daily','Daily target'],['math','Math'],['ict','ICT'],['other','Other exams']];
+  var OTHER=['English Grammar','Vocabulary','English Literature','Bangla Grammar','Bangla Literature','General Knowledge','Finance and Banking','Analytical Ability'];
+  var tab=(location.hash.slice(1)||'daily'); if(!TABS.some(function(t){return t[0]===tab})) tab='daily';
 
-  function link(text, href, on) { var a = el('a', 'eu-small', text); a.href = href; if (on) a.setAttribute('aria-current', 'page'); $('cats').appendChild(a); }
-  cats.forEach(function (c) { link(c.name, 'exams.html?cat=' + encodeURIComponent(c.id), cat && c.id === cat.id); });
-  link('Daily target exam', 'target.html'); link('My mistakes', 'mistakes.html');
-  if (EU.isAdmin()) link('+ Add exams', 'admin.html#Exams');
-
-  if (!cat) {
-    $('intro').textContent = 'Choose a subject.';
-    cats.forEach(function (c) {
-      var n = all.filter(function (x) { return x.cat === c.id; }).length, a = el('a', 'x-card');
-      a.href = 'exams.html?cat=' + encodeURIComponent(c.id);
-      a.append(el('h3', '', c.name + ' exam'), el('p', '', n + ' exam' + (n === 1 ? '' : 's'))); $('list').appendChild(a);
-    });
-    return;
+  /* ---- question making ---- */
+  function rng(seed){ var h=2166136261; for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
+    return function(){ h=Math.imul(h^(h>>>15),2246822507); h=Math.imul(h^(h>>>13),3266489909); h^=h>>>16; return (h>>>0)/4294967296 } }
+  function shuffle(list,r){ var a=list.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t} return a }
+  function line(l){ var p=l.split('|'); return [p[0],p[1],p.slice(2,5),p[5]||''] }
+  var subjectOf={}; EU_TOPICS.forEach(function(t){subjectOf[t.title]=t.subject});
+  function topicsOf(subject){ return EU_TOPICS.filter(function(t){return t.subject===subject}).map(function(t){return t.title}) }
+  /* an endless or finite source of questions for one topic (or a whole subject) */
+  function source(subject,title,r){
+    var gen=null, rows=[];
+    if(subject==='Math') gen=function(){ var k=EU_MATH[title]?title:shuffle(topicsOf('Math'),r)[0]; return EU_MATH[k](r) };
+    else if(subject==='Analytical Ability') gen=function(){ return EU_ANALYTICAL(r) };
+    else if(subject==='Vocabulary') rows=EU_VOCAB.map(function(x){return [x[0],x[1],x.slice(2,5),x[5]||'']});
+    else if(EU_BANK[title]) rows=EU_BANK[title].map(line);
+    else if(EU_BANK[subject]) rows=EU_BANK[subject].map(line);
+    else topicsOf(subject).forEach(function(k){ if(EU_BANK[k]) rows=rows.concat(EU_BANK[k].map(line)) });
+    rows=shuffle(rows,r);
+    return { empty:!gen&&!rows.length, next:function(seen){
+      for(var i=0;i<60;i++){ var q=gen?gen():rows.shift(); if(!q) return null; var key=q[0]+q[1]; if(!seen[key]){ seen[key]=1; return q } }
+      return null } };
+  }
+  /* take questions from the sources in turn until there are enough */
+  function build(list,count,r){
+    var srcs=list.map(function(t){return source(t.subject,t.title,r)}).filter(function(s){return !s.empty}), seen={}, out=[];
+    while(out.length<count && srcs.length){
+      for(var i=0;i<srcs.length&&out.length<count;i++){ var q=srcs[i].next(seen); if(q) out.push(q); else srcs.splice(i--,1) }
+    }
+    return out;
   }
 
-  document.title = cat.name + ' exam | ' + EU.settings.siteName;
-  $('head').textContent = cat.name + ' exam';
-  $('intro').textContent = 'Daily ' + cat.name + ' exams. Each page holds up to ' + PER + '.';
-  /* numbered from the oldest, shown newest first */
-  var mine = all.filter(function (x) { return x.cat === cat.id; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || a.id.localeCompare(b.id); });
-  mine.forEach(function (x, i) { x.no = i + 1; });
-  mine.reverse();
-  var done = {};
-  if (EU.user) try { (await EU.results()).forEach(function (r) { if (!done[r.exam]) done[r.exam] = r.score + '/' + r.total; }); } catch (e) {}
-  $('tools').hidden = !mine.length;
-  var page = Math.max(1, parseInt(params.get('page'), 10) || 1);
-  var topics = Array.from(new Set(mine.map(function (x) { return x.topic; }).filter(Boolean))).sort();
-  [''].concat(topics).forEach(function (t) { var o = el('option', '', t || 'All topics'); o.value = t; $('topic').appendChild(o); });
-
-  function draw() {
-    var q = $('q').value.trim().toLowerCase(), t = $('topic').value;
-    var shown = mine.filter(function (x) { return (!t || x.topic === t) && (!q || (x.title + ' ' + x.topic).toLowerCase().indexOf(q) >= 0); });
-    var pages = Math.max(1, Math.ceil(shown.length / PER)); page = Math.min(page, pages);
-    var box = $('list'); box.textContent = '';
-    shown.slice((page - 1) * PER, page * PER).forEach(function (x) {
-      var a = el('a', 'x-card'); a.href = 'exam.html?id=' + encodeURIComponent(x.id);
-      a.appendChild(el('span', 'x-no', '#' + x.no + (x.date === EUX.today() ? ' · Today' : ' · ' + x.date)));
-      if (x.topic) a.appendChild(el('span', 'x-tag', x.topic));
-      a.append(el('h3', '', x.title), el('p', '', x.n + ' questions'));
-      if (done[x.title]) a.appendChild(el('p', 'eu-ok', 'Last score ' + done[x.title]));
-      box.appendChild(a);
+  /* ---- the exam paper: same flow as the daily quiz ---- */
+  function run(name,questions,r){
+    var p=$('paper'); p.textContent=''; p.hidden=false; $('picker').hidden=true;
+    var back=el('button','eu-small','‹ Back'); back.type='button'; back.onclick=function(){ show(tab) }; p.appendChild(back);
+    p.appendChild(el('h2','',name));
+    var form=document.createElement('form'); p.appendChild(form);
+    var items=questions.map(function(q,i){
+      var f=el('fieldset','q'); f.appendChild(el('legend','',(i+1)+'. '+q[0]));
+      var labels=shuffle([q[1]].concat(q[2]),r).map(function(o){
+        var l=el('label'), x=document.createElement('input'); x.type='radio'; x.name='q'+i; x.value=o; l.append(x,el('span','',o)); f.appendChild(l); return l });
+      var why=el('p','why','সঠিক উত্তর: '+q[1]+(q[3]?' — '+q[3]:'')); why.hidden=true; f.appendChild(why); form.appendChild(f);
+      return {f:f,labels:labels,why:why,right:q[1]};
     });
-    if (!shown.length) box.appendChild(el('p', 'eu-note', mine.length ? 'No exam matches.' : 'No exams here yet.'));
-    var pg = $('pager'); pg.textContent = '';
-    if (pages > 1) for (var p = 1; p <= pages; p++) (function (p) {
-      var b = EUX.btn('Page ' + p, 'eu-small', function () { page = p; var u = new URL(location.href); u.searchParams.set('page', p); history.replaceState(null, '', u); draw(); scrollTo(0, 0); });
-      if (p === page) b.setAttribute('aria-current', 'page'); pg.appendChild(b);
-    })(p);
+    var send=el('button','eu-btn','উত্তর জমা দিন (Submit)'), res=el('p','score'); res.setAttribute('role','status'); form.append(send,res);
+    form.onsubmit=function(e){
+      e.preventDefault(); if(send.hidden) return;
+      var left=items.filter(function(it){return !it.f.querySelector('input:checked')}).length;
+      if(left && !confirm(left+'টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবেন?')) return;
+      var score=0;
+      items.forEach(function(it){
+        it.labels.forEach(function(l){ var x=l.firstChild; if(x.value===it.right) l.className='ok'; else if(x.checked) l.className='no'; if(x.checked&&x.value===it.right) score++ });
+        it.f.disabled=true; it.why.hidden=false;
+      });
+      send.hidden=true;
+      res.textContent='আপনার স্কোর: '+score+' / '+items.length+' ('+Math.round(score/items.length*100)+'%)';
+      EU.saveResult(name,score,items.length);
+      res.scrollIntoView({behavior:'smooth',block:'center'});
+    };
+    scrollTo(0,0);
   }
-  $('q').oninput = $('topic').onchange = function () { page = 1; draw(); };
-  draw();
+
+  /* ---- screens ---- */
+  function panel(title,note){ var d=el('div','eu-panel'); d.appendChild(el('h2','',title)); if(note) d.appendChild(el('p','eu-note',note)); $('picker').appendChild(d); return d }
+  function tile(top,big,bottom,fn){ var t=el('a','eu-tile'); t.href='#'+tab; t.append(el('span','',top),el('b','',big),el('span','',bottom)); t.onclick=function(e){e.preventDefault();fn()}; return t }
+
+  function daily(){
+    var today=EU_today(), state=EU_plannerState(EU.user.id);
+    var started=today>=EU_START;
+    var d=panel("Today's target exam", started?'আজকের টপিক এবং আগের বাকি থাকা (pending) টপিক থেকে ৩০টি পর্যন্ত প্রশ্ন।':'The study plan starts on '+EU_START+'.');
+    function exam(date){
+      var list=EU_target(state,date), r=rng(date);
+      var qs=build(shuffle(list,r),30,r);
+      if(!qs.length) return alert('এই দিনের টপিকগুলোর প্রশ্ন এখনো যোগ হয়নি।');
+      run('Daily target '+date,qs,r);
+    }
+    var list=EU_target(state,today);
+    if(list.length){
+      var ul=el('ul','today-list');
+      list.forEach(function(t){ var li=el('li','',t.title+' ('+t.subject+')'); if(t.date<today) li.appendChild(el('span','pend',' — pending '+EU_daysBetween(t.date,today)+' day(s)')); ul.appendChild(li) });
+      var b=el('button','eu-btn','Start today\'s exam'); b.type='button'; b.onclick=function(){exam(today)};
+      var a=el('a','eu-small','Mark topics done in the planner'); a.href='planner.html#today-sec';
+      d.append(ul,b,' ',a);
+    } else if(started) d.appendChild(el('p','','আজকের জন্য কোনো টপিক বাকি নেই।'));
+    var days=[], x=new Date(EU_START+'T12:00');
+    for(var i=0;i<400;i++){ var s=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); if(s>=today) break; days.push(s); x.setDate(x.getDate()+1) }
+    if(days.length){
+      var past=panel('Earlier days','Miss a day? Take that day\'s exam here.'), grid=el('div','eu-tiles');
+      days.reverse().forEach(function(s){ grid.appendChild(tile('Day',String(EU_daysBetween(EU_START,s)+1),s.slice(5),function(){exam(s)})) });
+      past.appendChild(grid);
+    }
+    uploaded('exam-daily');
+  }
+
+  function chooser(subjects,title,note){
+    var d=panel(title,note), g=el('div','eu-grid'), count=document.createElement('select'), topic=document.createElement('select'), sub=document.createElement('select');
+    function opt(sel,v,t){ var o=el('option','',t); o.value=v; sel.appendChild(o) }
+    subjects.forEach(function(s){opt(sub,s,s)});
+    [10,20,30].forEach(function(n){opt(count,n,n+' questions')}); count.value='20';
+    function fill(){
+      topic.textContent=''; opt(topic,'','All topics (mixed)');
+      var s=sub.value; art.src='images/exam/'+s.toLowerCase().replace(/ /g,'-')+'.svg'; topicsOf(s).forEach(function(t){ if(s==='Math'||EU_BANK[t]) opt(topic,t,t) });
+      topic.parentNode.hidden=topic.options.length<2;
+    }
+    function label(text,node){ var l=el('label','',text); l.appendChild(node); g.appendChild(l); return l }
+    var art=el('img','art'); art.alt=''; art.hidden=subjects.length<2; d.appendChild(art);
+    var sl=label('Subject',sub); sl.hidden=subjects.length<2; label('Topic',topic); label('Length',count);
+    sub.onchange=fill; fill();
+    var b=el('button','eu-btn','Start exam'); b.type='button';
+    b.onclick=function(){
+      var s=sub.value, r=rng(s+Date.now()+Math.random());
+      var list=topic.value?[{subject:s,title:topic.value}]
+        : s==='Math'?shuffle(topicsOf(s),r).map(function(t){return {subject:s,title:t}})
+        : EU_BANK[s]||s==='Vocabulary'||s==='Analytical Ability'?[{subject:s,title:''}]
+        : topicsOf(s).map(function(t){return {subject:s,title:t}});
+      var qs=build(list,Number(count.value),r);
+      run((topic.value||s)+' exam',qs,r);
+    };
+    var p=el('p'); p.appendChild(b); d.append(g,p);
+  }
+
+  /* exams the admin added in the admin panel */
+  function uploaded(kind){
+    var list=EU.items.filter(function(i){return i.kind===kind});
+    if(!list.length) return;
+    var d=panel('Added by admin'), grid=el('div','eu-ready');
+    list.forEach(function(i){ var a=el('a','eu-tile'); a.href='view.html?id='+i.id; a.append(el('b','',i.title),el('span','','Start exam')); grid.appendChild(a) });
+    d.appendChild(grid);
+  }
+
+  function show(name){
+    tab=name; history.replaceState(null,'','#'+name);
+    $('paper').hidden=true; $('paper').textContent=''; $('picker').hidden=false; $('picker').textContent='';
+    [].forEach.call($('tabs').children,function(b,i){b.setAttribute('aria-pressed',String(TABS[i][0]===name))});
+    if(name==='daily') daily();
+    if(name==='math'){ chooser(['Math'],'Math exam','প্রতিবার নতুন সংখ্যা দিয়ে নতুন প্রশ্ন তৈরি হয়।'); uploaded('exam-math') }
+    if(name==='ict'){ chooser(['ICT'],'ICT exam','একটি টপিক বা সব টপিক মিলিয়ে পরীক্ষা দিন।'); uploaded('exam-ict') }
+    if(name==='other'){ chooser(OTHER,'Other exams','বিষয় বেছে নিন।'); uploaded('exam-other') }
+  }
+  TABS.forEach(function(t){ var b=el('button','cat'), im=el('img'); im.src='images/exam/'+t[0]+'.svg'; im.alt=''; b.append(im,el('span','',t[1])); b.type='button'; b.onclick=function(){show(t[0])}; $('tabs').appendChild(b) });
+  show(tab);
+  addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h!==tab&&TABS.some(function(t){return t[0]===h})) show(h) });
 });
 </script>
 </body>

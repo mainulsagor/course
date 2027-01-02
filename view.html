@@ -1,109 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page | Eudaimonia</title>
-  <link rel="stylesheet" href="css/site.css">
-  <script src="js/config.js"></script>
-  <script src="js/vendor/supabase.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/site.js"></script>
-  <script src="js/exam-core.js"></script>
-  <script defer src="js/parallax.js"></script>
-  <style>
-    iframe { display: block; width: 100%; height: calc(100vh - var(--eu-top, 64px)); border: 0; background: #fff }
-    .eu-footer { display: none }
-    #eu-timer {
-      position: fixed;
-      top: 12px;
-      right: 16px;
-      z-index: 9999;
-      background: #111;
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-weight: bold;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    }
-    #eu-timer.warning {
-      background: #b91c1c;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/site.js"></script>
+<script defer src="js/parallax.js"></script>
+<style>iframe{display:block;width:100%;height:calc(100vh - var(--eu-top,64px));border:0;background:#fff}.eu-footer{display:none}</style>
 </head>
 <body class="eu-page">
-  <div id="host"></div>
-  <script>
-    addEventListener('eu-ready', async function () {
-      var host = document.getElementById('host'),
-          it = EU.items.find(function (i) {
-            return i.id === new URLSearchParams(location.search).get('id') && i.kind !== 'story';
-          });
-      function say(t) {
-        var p = EU_el('p', 'eu-wrap', t);
-        host.appendChild(p);
-      }
-      if (!it) return say('This page was not found. It may have been removed.');
-      if (it.members_only && !EU.user) return location.replace('login.html?members=1&next=' + encodeURIComponent('view.html?id=' + it.id));
-      document.title = it.title;
-      try {
-        var f = document.createElement('iframe');
-        f.title = it.title;
-        f.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups allow-modals');
-        f.srcdoc = await EU.itemText(it);
-        host.appendChild(f);
-
-        var saved = false;
-        var interval = null;
-
-        addEventListener('message', function (e) {
-          var d = e.data;
-          if (saved || e.source !== f.contentWindow || !d || d.eu !== 'result' || !Number.isInteger(d.score) || !Number.isInteger(d.total) || d.score < 0 || d.score > d.total) return;
-          saved = true;
-          if (interval) clearInterval(interval);
-          EU.saveResult(it.title, d.score, d.total);
-          /* answer sheet and wrong answers, when the quiz tells us which options were chosen */
-          var qs = EUX.parseHtml(f.srcdoc);
-          if (Array.isArray(d.picks) && d.picks.length === qs.length) {
-            var tools = EU_el('div', 'eu-wrap'); host.insertBefore(tools, f);
-            f.style.height = '75vh';
-            EUX.afterLegacy(it.title, qs.map(function (x, i) { return Object.assign({ user: d.picks[i] }, x); }), tools);
-          }
-        });
-
-        var timerMin = parseInt(new URLSearchParams(location.search).get('timer') || '0', 10);
-        if (timerMin > 0) {
-          var remainingSec = timerMin * 60;
-          var timerEl = document.createElement('div');
-          timerEl.id = 'eu-timer';
-          var initM = Math.floor(remainingSec / 60);
-          var initS = remainingSec % 60;
-          timerEl.textContent = initM + ':' + (initS < 10 ? '0' : '') + initS;
-          document.body.appendChild(timerEl);
-
-          interval = setInterval(function () {
-            remainingSec--;
-            var m = Math.max(0, Math.floor(remainingSec / 60));
-            var s = Math.max(0, remainingSec % 60);
-            timerEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
-            if (remainingSec <= 60) {
-              timerEl.classList.add('warning');
-            }
-            if (remainingSec <= 0) {
-              clearInterval(interval);
-              timerEl.textContent = "Time's up!";
-              if (f.contentWindow) {
-                f.contentWindow.postMessage({ eu: 'auto-submit' }, '*');
-              }
-            }
-          }, 1000);
-        }
-      } catch (e) {
-        say(e.message);
-      }
-    });
-  </script>
+<div id="host"></div>
+<script>
+addEventListener('eu-ready',async function(){
+  var host=document.getElementById('host'), it=EU.items.find(function(i){return i.id===new URLSearchParams(location.search).get('id')&&i.kind!=='story'});
+  function say(t){var p=EU_el('p','eu-wrap',t);host.appendChild(p)}
+  if(!it) return say('This page was not found. It may have been removed.');
+  if(it.members_only&&!EU.user) return location.replace('login.html?members=1&next='+encodeURIComponent('view.html?id='+it.id));
+  document.title=it.title;
+  try{ var f=document.createElement('iframe'); f.title=it.title; f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals'); f.srcdoc=await EU.itemText(it); host.appendChild(f);
+    var saved=false;
+    addEventListener('message',function(e){ var d=e.data;
+      if(saved||e.source!==f.contentWindow||!d||d.eu!=='result'||!Number.isInteger(d.score)||!Number.isInteger(d.total)||d.score<0||d.score>d.total) return;
+      saved=true; EU.saveResult(it.title,d.score,d.total); }); }
+  catch(e){ say(e.message); }
+});
+</script>
 </body>
 </html>

@@ -108,7 +108,6 @@
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/store.js"></script>
 <script src="../js/site.js"></script>
-<script src="../js/exam-core.js"></script>
 </head>
 <body class="eu-legacy pg-quiz">
 
@@ -494,19 +493,6 @@
 </div>
 
 <script>
-    /* time limit chosen on the Daily quiz page (no limit unless one was chosen) */
-    addEventListener('eu-ready', function () {
-        var mins = parseInt(new URLSearchParams(location.search).get('timer'), 10);
-        if (!(mins > 0)) return;
-        var bar = document.createElement('div'); bar.className = 'x-bar noprint'; document.querySelector('.question-box').before(bar);
-        var until = Date.now() + mins * 60000;
-        window.dayTimer = setInterval(function () {
-            var s = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-            bar.textContent = 'Time left ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-            if (!s) { clearInterval(window.dayTimer); submitQuiz(); }
-        }, 500);
-    });
-
     function submitQuiz() {
         let totalQuestions = 30;
         let correctCount = 0;
@@ -570,15 +556,6 @@
         `;
 
         EU.saveResult('Day 43', correctCount, totalQuestions);
-        clearInterval(window.dayTimer);
-        /* save wrong answers, add print/download */
-        EUX.afterLegacy('Day 43', Array.from(questionBoxes).map(function (box) {
-            var labels = Array.from(box.querySelectorAll('label')), inputs = labels.map(function (l) { return l.querySelector('input'); });
-            var why = box.querySelector('.explanation');
-            return { q: box.querySelector('.question-title').textContent.trim(), o: labels.map(function (l) { return l.textContent.trim(); }),
-                a: inputs.findIndex(function (i) { return i.value === box.getAttribute('data-correct'); }),
-                user: inputs.findIndex(function (i) { return i.checked; }), e: why ? why.textContent.replace(/^[\s\S]*?ব্যাখ্যা:/, '').trim() : '' };
-        }), resultSection);
 
         // Scroll to result
         resultSection.scrollIntoView({ behavior: 'smooth' });

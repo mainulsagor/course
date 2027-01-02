@@ -11,262 +11,34 @@
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
 <script defer src="js/parallax.js"></script>
-<style>
-  .eu-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:16px 0 20px}
-  .eu-timer-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .eu-pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .eu-btn{padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;cursor:pointer;font:inherit}
-  .eu-btn.is-active{background:#0f5132;color:#fff;border-color:#0f5132}
-  .eu-btn:disabled{opacity:.45;cursor:not-allowed}
-  .eu-select,.eu-num{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit}
-  .eu-num{width:84px}
-</style>
 </head>
 <body class="eu-page">
 <div class="eu-banner eu-par-box">
   <img class="eu-par" data-speed="0.25" src="images/ancient-scrolls.jpg" alt="" style="object-position:center">
   <div><h1>Daily quiz</h1><p>One vocabulary test for each of 100 days.</p></div>
 </div>
-
 <div class="eu-wrap">
-  <div class="eu-toolbar">
-    <div class="eu-timer-box" aria-label="Exam time limit">
-      <strong>Time limit:</strong>
-      <button type="button" class="eu-btn" data-timer="0">No limit</button>
-      <button type="button" class="eu-btn" data-timer="15">15m</button>
-      <button type="button" class="eu-btn" data-timer="30">30m</button>
-      <button type="button" class="eu-btn" data-timer="60">60m</button>
-      <label>
-        Custom (min):
-        <input type="number" id="customTimer" class="eu-num" min="0" max="300" step="1" placeholder="0 = off">
-      </label>
-    </div>
-
-    <div class="eu-pager" id="pagerTop"></div>
-  </div>
-
-  <h2>Ready now</h2>
-  <div class="eu-ready" id="ready"></div>
-
-  <h2 id="pageHeading">All (1–100)</h2>
-  <p class="eu-note">Dashed boxes have no file yet. Each page holds up to 100 quizzes.</p>
-  <div class="eu-tiles" id="all"></div>
-
-  <div class="eu-toolbar">
-    <div class="eu-pager" id="pagerBottom"></div>
-  </div>
+<h2>Ready now</h2><div class="eu-ready" id="ready"></div>
+<h2>All 100</h2><p class="eu-note">Dashed boxes have no file yet.</p><div class="eu-tiles" id="all"></div>
 </div>
-
 <script>
-(function () {
-  var PER_PAGE = 100;
-  var TIMER_KEY = 'eu_exam_timer_min';
-
-  function getTimerMinutes() {
-    var saved = localStorage.getItem(TIMER_KEY);
-    var n = saved === null ? 0 : parseInt(saved, 10);
-    return Number.isFinite(n) && n >= 0 ? n : 0;
+addEventListener('eu-ready',function(){
+  var up={}; EU.items.forEach(function(i){if(i.kind==='day')up[i.number]=i});
+  var have=EU_CONFIG.days.filter(function(n){return (EU.settings.hiddenDays||[]).indexOf(n)<0}).concat(Object.keys(up).map(Number)).filter(function(n,i,a){return a.indexOf(n)===i}).sort(function(a,b){return a-b});
+  function tile(n,ok){
+    var t=document.createElement(ok?'a':'div'); t.className='eu-tile';
+    t.append(EU_el('span','','Day'),EU_el('b','',String(n)),EU_el('span','',ok?'Start quiz':'Not yet'));
+    if(!ok) return t;
+    var it=up[n];
+    if(!it){ t.href='quizzes/day'+n+'.htm';  }
+    else if(it.kind==='day') t.href='view.html?id='+it.id;
+    else { t.href='#'; t.onclick=async function(e){ e.preventDefault(); if(it.members_only&&!EU.user) return location.href='login.html?members=1&next=stories.html'; try{location.href=await EU.itemUrl(it)}catch(err){alert(err.message)} }; }
+    return t;
   }
-
-  function setTimerMinutes(mins) {
-    var clean = Number.isFinite(mins) && mins > 0 ? Math.min(300, Math.floor(mins)) : 0;
-    localStorage.setItem(TIMER_KEY, String(clean));
-    syncTimerUI();
-  }
-
-  function syncTimerUI() {
-    var mins = getTimerMinutes();
-    document.querySelectorAll('[data-timer]').forEach(function (btn) {
-      var val = parseInt(btn.getAttribute('data-timer'), 10);
-      btn.classList.toggle('is-active', val === mins);
-    });
-    var input = document.getElementById('customTimer');
-    if (input) input.value = mins === 0 ? '' : String(mins);
-  }
-
-  function getPageFromURL(totalPages) {
-    var params = new URLSearchParams(location.search);
-    var p = parseInt(params.get('page') || '1', 10);
-    if (!Number.isFinite(p) || p < 1) p = 1;
-    if (p > totalPages) p = totalPages;
-    return p;
-  }
-
-  function setPageInURL(p) {
-    var url = new URL(location.href);
-    if (p <= 1) url.searchParams.delete('page');
-    else url.searchParams.set('page', String(p));
-    history.replaceState(null, '', url.toString());
-  }
-
-  function withTimerParam(href) {
-    var mins = getTimerMinutes();
-    var sep = href.indexOf('?') >= 0 ? '&' : '?';
-    return href + sep + 'timer=' + encodeURIComponent(String(mins));
-  }
-
-  function renderDays() {
-    if (!window.EU || !window.EU_CONFIG) return;
-
-    var readyEl = document.getElementById('ready');
-    var allEl = document.getElementById('all');
-    var headingEl = document.getElementById('pageHeading');
-    var pagerTop = document.getElementById('pagerTop');
-    var pagerBottom = document.getElementById('pagerBottom');
-    if (!readyEl || !allEl) return;
-
-    var hidden = new Set((EU.settings && EU.settings.hiddenDays) || []);
-    var up = {};
-    (EU.items || []).forEach(function (item) {
-      if (item && item.kind === 'day' && !hidden.has(item.number)) {
-        up[item.number] = item;
-      }
-    });
-
-    var configDays = (EU_CONFIG.days || []).filter(function (n) {
-      return !hidden.has(n);
-    });
-
-    var readyNums = Array.from(
-      new Set(configDays.concat(Object.keys(up).map(Number)))
-    ).sort(function (a, b) { return a - b; });
-
-    function makeTile(n, item) {
-      var hasStaticFallback = !item && configDays.indexOf(n) >= 0;
-      var ok = Boolean(item) || hasStaticFallback;
-      var el = document.createElement(ok ? 'a' : 'div');
-      el.className = 'eu-tile' + (ok ? '' : ' is-disabled');
-
-      var mins = getTimerMinutes();
-      var timerLabel = mins > 0 ? (mins + 'm timer') : 'No limit';
-
-      el.append(
-        EU_el('span', '', 'Day'),
-        EU_el('b', '', String(n)),
-        EU_el('span', '', ok ? ('Start quiz · ' + timerLabel) : 'Not yet')
-      );
-
-      if (!ok) return el;
-
-      if (item) {
-        var target = 'view.html?id=' + encodeURIComponent(item.id);
-        if (item.members_only && !EU.user) {
-          el.href = 'login.html?members=1&next=' + encodeURIComponent(withTimerParam(target));
-          return el;
-        }
-        if (item.url || item.storage_path) {
-          el.href = '#';
-          el.addEventListener('click', async function (e) {
-            e.preventDefault();
-            try {
-              var signed = await EU.itemUrl(item);
-              location.href = withTimerParam(signed);
-            } catch (err) {
-              alert(err && err.message ? err.message : 'Unable to open quiz.');
-            }
-          });
-          return el;
-        }
-        el.href = withTimerParam(target);
-        return el;
-      }
-
-      el.href = withTimerParam('quizzes/day' + n + '.htm');
-      return el;
-    }
-
-    // Ready now
-    readyEl.replaceChildren.apply(
-      readyEl,
-      readyNums.map(function (n) { return makeTile(n, up[n]); })
-    );
-
-    // Pagination: 100 per page; >100 automatically creates new pages
-    var maxDay = Math.max.apply(null, [100].concat(readyNums));
-    var totalPages = Math.max(1, Math.ceil(maxDay / PER_PAGE));
-    var currentPage = getPageFromURL(totalPages);
-
-    var start = (currentPage - 1) * PER_PAGE + 1;
-    var end = Math.min(maxDay, currentPage * PER_PAGE);
-
-    if (headingEl) {
-      headingEl.textContent = 'All (' + start + '–' + end + ') · Page ' + currentPage + ' of ' + totalPages;
-    }
-
-    var pageTiles = [];
-    for (var n = start; n <= end; n++) {
-      pageTiles.push(makeTile(n, up[n]));
-    }
-    allEl.replaceChildren.apply(allEl, pageTiles);
-
-    function buildPager(container) {
-      if (!container) return;
-      var nodes = [];
-
-      var prev = document.createElement('button');
-      prev.type = 'button';
-      prev.className = 'eu-btn';
-      prev.textContent = 'Prev';
-      prev.disabled = currentPage <= 1;
-      prev.onclick = function () { goPage(currentPage - 1); };
-      nodes.push(prev);
-
-      for (var p = 1; p <= totalPages; p++) {
-        (function (pageNum) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'eu-btn' + (pageNum === currentPage ? ' is-active' : '');
-          var s = (pageNum - 1) * PER_PAGE + 1;
-          var e = Math.min(maxDay, pageNum * PER_PAGE);
-          btn.textContent = 'Page ' + pageNum + ' (' + s + '–' + e + ')';
-          btn.onclick = function () { goPage(pageNum); };
-          nodes.push(btn);
-        })(p);
-      }
-
-      var next = document.createElement('button');
-      next.type = 'button';
-      next.className = 'eu-btn';
-      next.textContent = 'Next';
-      next.disabled = currentPage >= totalPages;
-      next.onclick = function () { goPage(currentPage + 1); };
-      nodes.push(next);
-
-      container.replaceChildren.apply(container, nodes);
-    }
-
-    function goPage(p) {
-      var clamped = Math.max(1, Math.min(totalPages, p));
-      setPageInURL(clamped);
-      renderDays();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    buildPager(pagerTop);
-    buildPager(pagerBottom);
-  }
-
-  document.querySelectorAll('[data-timer]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      setTimerMinutes(parseInt(btn.getAttribute('data-timer'), 10));
-      renderDays();
-    });
-  });
-
-  var customInput = document.getElementById('customTimer');
-  if (customInput) {
-    customInput.addEventListener('change', function () {
-      setTimerMinutes(parseInt(customInput.value || '0', 10));
-      renderDays();
-    });
-  }
-
-  syncTimerUI();
-  addEventListener('eu-ready', renderDays);
-  if (window.EU && Array.isArray(window.EU.items)) {
-    renderDays();
-  }
-})();
+  have.forEach(function(n){document.getElementById('ready').appendChild(tile(n,true))});
+  var max=Math.max.apply(null,[100].concat(have));
+  for(var n=1;n<=max;n++) document.getElementById('all').appendChild(tile(n,have.indexOf(n)>=0));
+});
 </script>
 </body>
 </html>

@@ -100,38 +100,6 @@
       async getData(key) { member(); return get('data_' + me.id + '_' + key, null); },
       async setData(key, v) { member(); put('data_' + me.id + '_' + key, v); },
       async users() { admin(); return (await users()).map(pub); },
-      async content(prefix) {
-        return Object.values(get('content', {})).filter(function (r) { return r.key.indexOf(prefix || '') === 0 && (!r.members_only || me); });
-      },
-      async contentGet(key) { var r = get('content', {})[key]; return r && (!r.members_only || me) ? r : null; },
-      async saveContent(key, data, membersOnly) { admin(); var all = get('content', {}); all[key] = { key: key, data: data, members_only: !!membersOnly }; put('content', all); },
-      async deleteContent(key) { admin(); var all = get('content', {}); delete all[key]; put('content', all); },
-      async addPayment(p) {
-        member(); var all = get('payments', []), plan = ((((get('settings', {}).plugins || {}).pay) || {}).plans || []).find(function (x) { return x.id === p.plan_id; });
-        if (!plan) fail('This plan is not available.');
-        if (all.some(function (r) { return r.status !== 'rejected' && r.trx_id === p.trx_id; })) fail('duplicate');
-        all.unshift(Object.assign({ id: uid(), user_id: me.id, plan_name: plan.name, amount: plan.price, days: plan.days, status: 'pending', created_at: new Date().toISOString() }, p));
-        put('payments', all);
-      },
-      async myPayments() { member(); return get('payments', []).filter(function (r) { return r.user_id === me.id; }); },
-      async payments() { admin(); return get('payments', []); },
-      async setPayment(id, status) {
-        admin(); var all = get('payments', []);
-        all.forEach(function (r) {
-          if (r.id !== id) return; r.status = status; r.expires_at = null;
-          if (status === 'approved') r.expires_at = new Date(Date.now() + r.days * 864e5).toISOString();
-        });
-        put('payments', all);
-      },
-      async lesson(c, l) {
-        var course = (get('content', {})['course:' + c] || {}).data; if (!course) return null;
-        var les = (course.lessons || []).find(function (x) { return x.id === l; }); if (!les) return null;
-        var paid = me && get('payments', []).some(function (r) { return r.user_id === me.id && r.status === 'approved' && new Date(r.expires_at) > new Date() && r.plan_id === 'c_' + c; });
-        if (!(les.free || (me && (me.role === 'admin' || course.free || paid)))) return null;
-        return get('lesson_' + c + '_' + l, {});
-      },
-      async saveLesson(c, l, body) { admin(); put('lesson_' + c + '_' + l, body); },
-      async deleteLesson(c, l) { admin(); localStorage.removeItem('eu_demo2_lesson_' + c + '_' + l); },
       async setUser(id, role, blocked) { admin(); if (id === me.id) fail('You cannot change your own account here.'); var all = await users(); all.forEach(function (u) { if (u.id === id) { u.role = role; u.blocked = blocked; } }); put('users', all); }
     };
   }
@@ -212,25 +180,6 @@
       async getData(key) { var r = ok(await db.from('user_data').select('value').eq('user_id', me.id).eq('key', key).maybeSingle()); return r ? r.value : null; },
       async setData(key, v) { ok(await db.from('user_data').upsert({ user_id: me.id, key: key, value: v })); },
       async users() { return ok(await db.from('profiles').select('*').order('created_at')); },
-      async content(prefix) {
-        var all = [], from = 0, page;
-        do {
-          var q = db.from('content').select('*').order('key').range(from, from + 999);
-          q = prefix ? q.like('key', prefix + '%') : q.not('key', 'like', 'exam%');
-          page = ok(await q); all = all.concat(page); from += 1000;
-        } while (page.length === 1000);
-        return all;
-      },
-      async contentGet(key) { return ok(await db.from('content').select('*').eq('key', key).maybeSingle()); },
-      async saveContent(key, data, membersOnly) { ok(await db.from('content').upsert({ key: key, data: data, members_only: !!membersOnly, updated_at: new Date().toISOString() })); },
-      async deleteContent(key) { ok(await db.from('content').delete().eq('key', key)); },
-      async addPayment(p) { ok(await db.from('payments').insert(p)); },
-      async myPayments() { return ok(await db.from('payments').select('*').eq('user_id', me.id).order('created_at', { ascending: false })); },
-      async payments() { return ok(await db.from('payments').select('*').order('created_at', { ascending: false }).limit(1000)); },
-      async setPayment(id, status) { var d = ok(await db.from('payments').update({ status: status }).eq('id', id).select()); if (!d.length) fail('Run database/update-v8.sql in Supabase first.'); },
-      async lesson(c, l) { var r = ok(await db.from('lesson_bodies').select('data').eq('course', c).eq('lesson', l).maybeSingle()); return r ? r.data : null; },
-      async saveLesson(c, l, body) { ok(await db.from('lesson_bodies').upsert({ course: c, lesson: l, data: body })); },
-      async deleteLesson(c, l) { ok(await db.from('lesson_bodies').delete().eq('course', c).eq('lesson', l)); },
       async setUser(id, role, blocked) { ok(await db.rpc('admin_set_user', { p_id: id, p_role: role, p_blocked: blocked })); }
     };
   }
@@ -254,41 +203,12 @@
   };
   EU.shrinkImage = shrink;
   EU.isAdmin = function () { return !!EU.user && EU.user.role === 'admin'; };
-  /* ---------- site content, courses and payments ---------- */
-  var rows = {};
-  EU.needsUpdate = false; EU.premium = false; EU.owned = [];
-  EU.row = function (key) { return rows[key] || null; };
-  EU.saveContent = async function (key, data, membersOnly) { await back.saveContent(key, data, membersOnly); rows[key] = { key: key, data: data, members_only: !!membersOnly }; };
-  EU.deleteContent = async function (key) { await back.deleteContent(key); delete rows[key]; };
-  EU.contentRows = function (prefix) { return Object.keys(rows).filter(function (k) { return k.indexOf(prefix) === 0; }).map(function (k) { return rows[k]; }); };
-  EU.patchSettings = async function (patch) { var n = Object.assign({}, EU.settings, patch); await back.saveSettings(n); EU.settings = n; };
-  EU.plugin = function (id) { var p = (EU.settings.plugins || {})[id]; return p && p.on ? p : null; };
-  EU.plans = function () { var p = EU.plugin('pay'); return (p && p.plans) || []; };
-  EU.courses = function () {
-    return EU.contentRows('course:').map(function (r) { return Object.assign({ lessons: [] }, r.data, { id: r.key.slice(7) }); })
-      .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
-  };
-  EU.ownsCourse = function (c) {
-    if (EU.isAdmin() || (EU.user && c.free)) return true;
-    var plans = (((EU.settings.plugins || {}).pay) || {}).plans || [];
-    return plans.some(function (p) { return EU.owned.indexOf(p.id) >= 0 && ((p.courses || []).indexOf(c.id) >= 0 || (p.courses || []).indexOf('*') >= 0); });
-  };
-  EU.uploadMedia = function (blob) { return back.uploadHero(blob); };
-  EU.media = async function () { return []; };
-
   EU.ready = (async function () {
     try {
       EU.user = await back.init();
       var r = await Promise.all([back.settings(), back.items()]);
       EU.settings = Object.assign({}, cfg.settings, r[0]); EU.items = r[1];
     } catch (e) { EU.error = e.message; }
-    /* these need database/update-v8.sql; the rest of the site keeps working without it */
-    try { (await back.content('')).forEach(function (x) { if (x.key.indexOf('exam') !== 0) rows[x.key] = x; }); }
-    catch (e) { EU.needsUpdate = true; }
-    if (EU.user) try {
-      EU.owned = (await back.myPayments()).filter(function (p) { return p.status === 'approved' && new Date(p.expires_at) > new Date(); }).map(function (p) { return p.plan_id; });
-      EU.premium = EU.owned.length > 0;
-    } catch (e) {}
     return EU;
   })();
 })();
