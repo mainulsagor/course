@@ -102,5 +102,15 @@ addEventListener('eu-ready',function(){
   list.forEach(function(p){var a=EU_el('a','',p.t); a.href=p.h; a.appendChild(EU_el('small','',p.d||'')); $('more').appendChild(a)});
 });
 </script>
+  <script>
+  const isHidden = localStorage.getItem('gre_page_hidden') !== 'false';
+  const isAdmin = sessionStorage.getItem('isAdmin') === 'true';
+
+  if (!isHidden || isAdmin) {
+    const greLink = document.getElementById('greMenuLink');
+    if (greLink) greLink.style.display = 'inline-block';
+  }
+</script>
+
 </body>
 </html>
