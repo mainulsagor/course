@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My mistakes | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/site.js"></script>
+<script src="js/exam-core.js"></script>
+</head>
+<body class="eu-page">
+<div class="eu-wrap" id="box">
+  <h1>My mistakes</h1>
+  <p class="eu-note">Every question you answered wrongly is kept here. Answer it correctly in an exam and it leaves the list.</p>
+  <div class="x-tools noprint"><select id="src" aria-label="Exam"></select>
+    <button type="button" class="eu-btn" id="start">Exam from these</button>
+    <button type="button" class="eu-small" id="pr">Print / Save as PDF</button>
+    <button type="button" class="eu-small" id="clear">Delete these</button></div>
+  <p id="msg" class="eu-note"></p>
+  <div id="list" class="x-review"></div>
+</div>
+<script>
+addEventListener('eu-ready', async function () {
+  var $ = function (i) { return document.getElementById(i); }, el = EUX.el, all = [];
+  try { all = await EUX.mistakes(); } catch (e) { $('msg').textContent = e.message; return; }
+  var srcs = Array.from(new Set(all.map(function (m) { return m.src; }))).sort();
+  [''].concat(srcs).forEach(function (s) { var o = el('option', '', s || 'All exams'); o.value = s; $('src').appendChild(o); });
+  function chosen() { var s = $('src').value; return all.filter(function (m) { return !s || m.src === s; }); }
+  async function remove(ids) {
+    var next = all.filter(function (m) { return ids.indexOf(m.id) < 0; });
+    try { await EUX.saveMistakes(next); all = next; draw(); } catch (e) { $('msg').textContent = e.message; }
+  }
+  function draw() {
+    var list = chosen(), box = $('list'); box.textContent = '';
+    $('msg').textContent = list.length + ' question(s).';
+    $('start').disabled = $('pr').disabled = $('clear').disabled = !list.length;
+    list.forEach(function (m, i) {
+      var c = el('article', 'x-q'); c.appendChild(el('h3', '', (i + 1) + '. ' + m.q));
+      var ol = el('ol', 'x-opts'); m.o.forEach(function (o, j) { ol.appendChild(el('li', j === m.a ? 'is-right' : '', o + (j === m.a ? '  ✓' : ''))); }); c.appendChild(ol);
+      if (m.e) c.appendChild(el('p', 'x-why', 'Explanation: ' + m.e));
+      var f = el('p', 'eu-note', m.src + ' · wrong ' + m.times + ' time(s) ');
+      var del = EUX.btn('Delete', 'eu-small noprint', function () { remove([m.id]); }); f.appendChild(del); c.appendChild(f);
+      box.appendChild(c);
+    });
+  }
+  $('src').onchange = draw;
+  $('pr').onclick = function () { print(); };
+  $('clear').onclick = function () { var l = chosen(); if (confirm('Delete ' + l.length + ' saved question(s)?')) remove(l.map(function (m) { return m.id; })); };
+  $('start').onclick = function () { EUX.run($('box'), { title: 'Mistake practice', subtitle: $('src').value || 'All saved mistakes', questions: chosen() }); };
+  draw();
+});
+</script>
+</body>
+</html>

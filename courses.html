@@ -9,16 +9,19 @@
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
+<script src="js/courses.js"></script>
 <script defer src="js/parallax.js"></script>
 </head>
 <body class="eu-page">
 <div class="eu-banner eu-par-box"><img class="eu-par" data-speed="0.25" src="images/ancient-library.jpg" alt=""><div><h1>Courses</h1><p>Lessons in a set order.</p></div></div>
-<div class="eu-wrap"><div class="eu-cards" id="list"></div></div>
+<div class="eu-wrap"><div class="plan-grid" id="new"></div><div class="eu-cards" id="list"></div></div>
 <script>
 addEventListener('eu-ready',function(){
   var box=document.getElementById('list'), el=EU_el, s=EU.settings;
   function card(c){ var d=el('div','eu-panel'); if(/^(data:image\/|https:\/\/)/.test(c.image||'')){var i=el('img'); i.src=c.image; i.alt=''; d.appendChild(i)} d.appendChild(el('h2','',c.title)); box.appendChild(d); return d }
-  if(!(s.courses||[]).length) return box.appendChild(el('p','','No courses yet.'));
+  var mine=EU.courses().filter(function(c){return !c.draft||EU.isAdmin()}), grid=document.getElementById('new');
+  if(mine.length){ EU_courseCards(grid,mine); mine.forEach(function(c,i){ var p=EU.plans().find(function(x){return x.id==='c_'+c.id}); if(p&&!EU.ownsCourse(c)) grid.children[i].appendChild(el('b','','৳'+p.price+' · '+p.days+' days')) }) }
+  if(!(s.courses||[]).length){ if(!mine.length) box.appendChild(el('p','','No courses yet.')); return }
   s.courses.forEach(function(c){
     var d=card(c); d.appendChild(el('p','',c.desc)); var ol=el('ol');
     (c.lessons||[]).forEach(function(l){ var li=el('li'), href=EU_href(l.link), n=el(href?'a':'span','',l.title); if(href) n.href=href; li.appendChild(n); ol.appendChild(li) });

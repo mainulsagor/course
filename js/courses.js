@@ -3,8 +3,8 @@ window.EU_courseCards = function (box, list) {
   box.textContent = list.length ? '' : 'Courses are coming soon.';
   list.forEach(function (c) {
     var a = EU_el('a', 'co-card'); a.href = EU.root + 'course.html?id=' + encodeURIComponent(c.id);
-    var img = EU_el('img'); img.alt = ''; if (c.cover) img.src = EU_safeUrl(c.cover);
-    var tag = c.free ? 'Free' : EU.ownsCourse(c) ? 'Enrolled' : 'In packages';
+    var img = EU_el('img'); img.alt = ''; if (/^(data:image\/|https:\/\/)/.test(c.cover || '')) img.src = c.cover;
+    var tag = c.free ? 'Free' : EU.ownsCourse(c) ? 'Enrolled' : 'Paid';
     a.append(img, EU_el('span', 'co-tag', tag), EU_el('h3', '', c.title), EU_el('p', '', c.summary || ''), EU_el('small', '', c.lessons.length + ' lessons' + (c.level ? ' · ' + c.level : '')));
     box.appendChild(a);
   });

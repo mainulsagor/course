@@ -14,6 +14,7 @@
 <script src="js/blocks.js"></script>
 <script src="js/maker.js"></script>
 <script src="js/manage.js"></script>
+<script src="js/exam-core.js"></script>
 </head>
 <body class="eu-page">
 <div class="eu-banner eu-par-box">
@@ -71,14 +72,9 @@
   <div class="eu-panel"><h2>Top menu</h2><p class="eu-note">Each group is a dropdown. Add, edit, drag or delete. A link can be a page such as days.html or a full https:// address.</p><div id="menuE"></div></div>
   <p><button type="button" class="eu-btn" id="menusave">Save</button> <button type="button" class="eu-small" id="menureset">Use the original menu</button></p><p class="eu-ok" id="menumsg" role="status"></p>
 </section>
-<section data-tab="Courses" hidden>
-  <div class="eu-panel"><h2>Courses</h2><p class="eu-note">First make lessons in Create or Pages and files. Then add their links here (use View to find the address, for example view.html?id=...).</p><div id="courseE"></div></div>
-  <p><button type="button" class="eu-btn" id="coursesave">Save</button> <a class="eu-small" href="courses.html">View page</a></p><p class="eu-ok" id="coursemsg" role="status"></p>
-</section>
-<section data-tab="Packages" hidden>
-  <div class="eu-panel"><h2>Packages and prices</h2><p class="eu-note">Visitors contact you to buy. There is no online payment, and a package does not lock or unlock content.</p><div id="packE"></div></div>
-  <p><button type="button" class="eu-btn" id="packsave">Save</button> <a class="eu-small" href="packages.html">View page</a></p><p class="eu-ok" id="packmsg" role="status"></p>
-</section>
+<section data-tab="Exams" hidden></section>
+<section data-tab="Courses and payments" hidden></section>
+<section data-tab="Plugins" hidden></section>
 <section data-tab="Themes and features" hidden>
   <div class="eu-panel"><h2>Theme</h2><label>Active theme<select id="theme"></select></label><h3 style="margin-top:20px">Your own themes</h3><div id="themeE"></div></div><div class="eu-panel"><h2>Features</h2><label>Notice bar at the top (empty = off)<input type="text" id="notice" maxlength="160"></label><label class="eu-inline"><input type="checkbox" id="bangla"> Show the Bangla / English button</label><p class="eu-note">WhatsApp button and logo are in Site settings.</p></div>
   <p><button type="button" class="eu-btn" id="looksave">Save</button> </p><p class="eu-ok" id="lookmsg" role="status"></p>
@@ -226,10 +222,6 @@ addEventListener('eu-ready',function(){
   var menuE=EU_list($('menuE'),menuSpec,EU.settings.menu&&EU.settings.menu.length?EU.settings.menu:EU_defaultMenu(),pic);
   saver('menu',function(n){n.menu=menuE.get()});
   $('menureset').onclick=function(){ menuE.set(EU_defaultMenu()); $('menumsg').textContent='Original menu loaded. Press Save to keep it.' };
-  var courseE=EU_list($('courseE'),{name:'Course',fields:[title,{key:'desc',label:'Description',type:'area'},{key:'image',label:'Picture',type:'image'},{key:'lessons',label:'Lessons',type:'list',spec:{name:'Lesson',fields:[title,link]}}]},EU.settings.courses,pic);
-  saver('course',function(n){n.courses=courseE.get()});
-  var packE=EU_list($('packE'),{name:'Package',fields:[title,{key:'price',label:'Price',hint:'৳500 per month'},{key:'features',label:'What is included (one per line)',type:'area'},{key:'button',label:'Button text',hint:'Contact us'},{key:'link',label:'Button link (empty = your WhatsApp)'}]},EU.settings.packages,pic);
-  saver('pack',function(n){n.packages=packE.get()});
   var themeE=EU_list($('themeE'),{name:'Theme',fields:[title,{key:'accent',label:'Button colour',type:'color'},{key:'dark',label:'Dark colour (footer, tiles)',type:'color'}]},EU.settings.themes,pic);
   function themeOptions(){ var sel=$('theme'); sel.textContent=''; EU_THEMES.concat(EU.settings.themes||[]).forEach(function(t){var o=el('option','',t.title); o.value=t.id; sel.appendChild(o)}); sel.value=EU.settings.theme||'green'; if(!sel.value) sel.value='green' }
   themeOptions(); $('notice').value=EU.settings.notice||''; $('bangla').checked=!EU.settings.noBangla;
@@ -299,6 +291,7 @@ addEventListener('eu-ready',function(){
 });
 </script>
 
+  <script src="js/admin-extra.js"></script>
   <script src="auto-quiz.js"></script>
 </body>
 </html>

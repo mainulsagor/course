@@ -35,6 +35,7 @@ small,.muted{color:var(--muted)}.note{font-size:.9rem;line-height:1.5;color:var(
 <script src="js/vendor/supabase.js"></script>
 <script src="js/store.js"></script>
 <script src="js/site.js"></script>
+<script src="js/exam-core.js"></script>
 </head>
 <body class="eu-legacy pg-wordsmart">
 <header><div class="wrap"><h1>Word Smart — 1800 MCQ Quiz</h1><p>Vocabulary practice • Instant feedback • Score and answer review</p></div></header>
@@ -104,6 +105,8 @@ function finishQuiz(auto=false){
  if(ended)return;ended=true;clearInterval(timerHandle);$('quiz').classList.add('hide');$('results').classList.remove('hide');
  const correct=quiz.filter(q=>answers[q.id]===q.correct).length, answered=Object.keys(answers).length, wrong=answered-correct, skipped=quiz.length-answered, pct=Math.round(correct/quiz.length*100);
  EU.saveResult('Word Smart',correct,quiz.length);
+ $('results').querySelector('.x-actions')?.remove();
+ EUX.afterLegacy('Word Smart',quiz.map(q=>({q:q.question,o:q.options.map(o=>o.text),a:q.options.findIndex(o=>o.key===q.correct),user:q.options.findIndex(o=>o.key===answers[q.id]),e:q.explanation||''})),$('results'));
  $('scoreText').textContent=`${correct} / ${quiz.length}`;$('resultMessage').textContent=`${pct}% correct${auto?' • Time is up.':''}`;
  $('resultStats').innerHTML=`<span class="pill">Correct: ${correct}</span><span class="pill">Wrong: ${wrong}</span><span class="pill">Unanswered: ${skipped}</span><span class="pill">Points: ${correct}/${quiz.length}</span>`;
 }

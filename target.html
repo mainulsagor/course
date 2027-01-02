@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily target exam | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/site.js"></script>
+<script src="js/exam-core.js"></script>
+</head>
+<body class="eu-page">
+<div class="eu-wrap" id="box">
+  <h1>Daily target exam</h1>
+  <p class="eu-note">Give a PDF or HTML file of multiple-choice questions. The site makes the exam for you.</p>
+  <p id="goal" class="x-count"></p>
+  <div class="eu-panel"><h2>1. Choose your file</h2><div id="imp"></div></div>
+  <form class="eu-panel" id="go"><h2>2. Make the exam</h2><label>Exam name<input type="text" id="name" maxlength="70" required></label>
+    <p><button class="eu-btn">Generate exam</button></p><p class="eu-error" id="msg" role="alert"></p></form>
+  <div class="eu-panel"><h2>My recent question sets</h2><div id="recent"></div><p class="eu-note">Kept in this browser only.</p></div>
+</div>
+<script>
+addEventListener('eu-ready', async function () {
+  var $ = function (i) { return document.getElementById(i); }, el = EUX.el, KEY = 'eu_sets_' + EU.user.id, box = $('box');
+  var imp = EUX.importer($('imp'), { onFile: function (f) { $('name').value = f.name.replace(/\.\w+$/, '').slice(0, 70); } });
+  function sets() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  function store(list) { while (list.length) { try { localStorage.setItem(KEY, JSON.stringify(list)); return; } catch (e) { list.pop(); } } localStorage.removeItem(KEY); }
+  function start(set) { EUX.run(box, { title: set.name, subtitle: set.list.length + ' questions from your file', questions: set.list }); scrollTo(0, 0); }
+  function recent() {
+    var r = $('recent'); r.textContent = '';
+    sets().forEach(function (s, i) {
+      var d = el('div', 'x-row');
+      d.append(el('span', 'grow', s.name + ' · ' + s.list.length + ' questions · ' + s.date), EUX.btn('Start', 'eu-small', function () { start(s); }),
+        EUX.btn('Delete', 'eu-small', function () { if (confirm('Delete "' + s.name + '"?')) { var a = sets(); a.splice(i, 1); store(a); recent(); } }));
+      r.appendChild(d);
+    });
+    if (!r.children.length) r.appendChild(el('p', 'eu-note', 'Nothing yet.'));
+  }
+  $('go').onsubmit = function (e) {
+    e.preventDefault(); $('msg').textContent = '';
+    try {
+      var set = { name: $('name').value.trim(), date: EUX.today(), list: imp.questions() };
+      store([set].concat(sets().filter(function (s) { return s.name !== set.name; })).slice(0, 10));
+      start(set);
+    } catch (err) { $('msg').textContent = err.message; }
+  };
+  recent();
+  try {
+    var goal = await EU.getData('target'), day = new Date().toDateString();
+    var n = (await EU.results()).filter(function (r) { return new Date(r.taken_at).toDateString() === day; }).reduce(function (s, r) { return s + r.total; }, 0);
+    $('goal').textContent = goal ? 'Today: ' + n + ' of ' + goal + ' questions.' + (n >= goal ? ' Target reached.' : '') : 'Today: ' + n + ' questions. Set a daily target in My account.';
+  } catch (e) {}
+});
+</script>
+</body>
+</html>

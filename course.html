@@ -30,7 +30,7 @@ addEventListener('eu-ready',async function(){
   $('head').append(EU_el('h1','',c.title),EU_el('p','',c.summary||''));
   var owns=EU.ownsCourse(c), progress={}, current;
   if(EU.user) try{ progress=(await EU.getData('progress'))||{}; }catch(e){}
-  if(!owns){ var buy=EU_el('a','eu-btn',c.free?'Register free to start':'See packages to unlock'); buy.href=c.free?'login.html?register=1&next='+encodeURIComponent('course.html?id='+c.id):'pricing.html'; $('head').appendChild(buy); }
+  if(!owns){ var buy=EU_el('a','eu-btn',c.free?'Register free to start':'Buy this course'); buy.href=c.free?'login.html?register=1&next='+encodeURIComponent('course.html?id='+c.id):'upgrade.html?plan='+encodeURIComponent('c_'+c.id); $('head').appendChild(buy); }
   function youtube(u){ var m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m&&m[1]; }
   function draw(){
     var box=$('list'); box.textContent='';
@@ -48,7 +48,7 @@ addEventListener('eu-ready',async function(){
     var d; try{ d=await EU.lesson(c.id,l.id); }catch(e){ box.textContent=e.message; return; }
     if(current!==l) return;
     box.textContent=''; box.appendChild(EU_el('h2','',l.title));
-    if(!d){ box.appendChild(EU_el('p','','This lesson is locked.')); var a=EU_el('a','eu-btn','See packages'); a.href='pricing.html'; box.appendChild(a); return; }
+    if(!d){ box.appendChild(EU_el('p','','This lesson is locked.')); var a=EU_el('a','eu-btn','Buy this course'); a.href='upgrade.html?plan='+encodeURIComponent('c_'+c.id); box.appendChild(a); return; }
     var v=youtube(d.video);
     if(v){ var f=EU_el('iframe','co-video'); f.src='https://www.youtube-nocookie.com/embed/'+v; f.allowFullscreen=true; f.title=l.title; box.appendChild(f); }
     if(d.text) box.appendChild(EU_el('p','co-text',d.text));

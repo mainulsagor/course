@@ -9,6 +9,7 @@
   <script src="js/vendor/supabase.js"></script>
   <script src="js/store.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/exam-core.js"></script>
   <script defer src="js/parallax.js"></script>
   <style>
     iframe { display: block; width: 100%; height: calc(100vh - var(--eu-top, 64px)); border: 0; background: #fff }
@@ -63,6 +64,13 @@
           saved = true;
           if (interval) clearInterval(interval);
           EU.saveResult(it.title, d.score, d.total);
+          /* answer sheet and wrong answers, when the quiz tells us which options were chosen */
+          var qs = EUX.parseHtml(f.srcdoc);
+          if (Array.isArray(d.picks) && d.picks.length === qs.length) {
+            var tools = EU_el('div', 'eu-wrap'); host.insertBefore(tools, f);
+            f.style.height = '75vh';
+            EUX.afterLegacy(it.title, qs.map(function (x, i) { return Object.assign({ user: d.picks[i] }, x); }), tools);
+          }
         });
 
         var timerMin = parseInt(new URLSearchParams(location.search).get('timer') || '0', 10);

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exams | Eudaimonia</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/store.js"></script>
+<script src="js/site.js"></script>
+<script src="js/exam-core.js"></script>
+</head>
+<body class="eu-page">
+<div class="eu-wrap">
+  <h1 id="head">Exams</h1>
+  <p class="eu-note" id="intro"></p>
+  <nav class="x-cats noprint" id="cats" aria-label="Exam subjects"></nav>
+  <div id="tools" class="x-tools" hidden>
+    <input type="search" id="q" placeholder="Search title or topic" aria-label="Search title or topic">
+    <select id="topic" aria-label="Topic"></select>
+  </div>
+  <div class="x-cards" id="list"></div>
+  <div class="x-pager" id="pager"></div>
+</div>
+<script>
+addEventListener('eu-ready', async function () {
+  var $ = function (i) { return document.getElementById(i); }, el = EUX.el, PER = 100;
+  var cats = EUX.cats(), params = new URLSearchParams(location.search), cat = cats.find(function (c) { return c.id === params.get('cat'); });
+  var all = [];
+  try { all = (await EU.content('exam:')).map(function (r) { return Object.assign({ id: r.key.slice(5) }, r.data); }); }
+  catch (e) { $('list').textContent = 'Exams could not be loaded. The site owner must run database/update-v8.sql in Supabase. (' + e.message + ')'; return; }
+
+  function link(text, href, on) { var a = el('a', 'eu-small', text); a.href = href; if (on) a.setAttribute('aria-current', 'page'); $('cats').appendChild(a); }
+  cats.forEach(function (c) { link(c.name, 'exams.html?cat=' + encodeURIComponent(c.id), cat && c.id === cat.id); });
+  link('Daily target exam', 'target.html'); link('My mistakes', 'mistakes.html');
+  if (EU.isAdmin()) link('+ Add exams', 'admin.html#Exams');
+
+  if (!cat) {
+    $('intro').textContent = 'Choose a subject.';
+    cats.forEach(function (c) {
+      var n = all.filter(function (x) { return x.cat === c.id; }).length, a = el('a', 'x-card');
+      a.href = 'exams.html?cat=' + encodeURIComponent(c.id);
+      a.append(el('h3', '', c.name + ' exam'), el('p', '', n + ' exam' + (n === 1 ? '' : 's'))); $('list').appendChild(a);
+    });
+    return;
+  }
+
+  document.title = cat.name + ' exam | ' + EU.settings.siteName;
+  $('head').textContent = cat.name + ' exam';
+  $('intro').textContent = 'Daily ' + cat.name + ' exams. Each page holds up to ' + PER + '.';
+  /* numbered from the oldest, shown newest first */
+  var mine = all.filter(function (x) { return x.cat === cat.id; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || a.id.localeCompare(b.id); });
+  mine.forEach(function (x, i) { x.no = i + 1; });
+  mine.reverse();
+  var done = {};
+  if (EU.user) try { (await EU.results()).forEach(function (r) { if (!done[r.exam]) done[r.exam] = r.score + '/' + r.total; }); } catch (e) {}
+  $('tools').hidden = !mine.length;
+  var page = Math.max(1, parseInt(params.get('page'), 10) || 1);
+  var topics = Array.from(new Set(mine.map(function (x) { return x.topic; }).filter(Boolean))).sort();
+  [''].concat(topics).forEach(function (t) { var o = el('option', '', t || 'All topics'); o.value = t; $('topic').appendChild(o); });
+
+  function draw() {
+    var q = $('q').value.trim().toLowerCase(), t = $('topic').value;
+    var shown = mine.filter(function (x) { return (!t || x.topic === t) && (!q || (x.title + ' ' + x.topic).toLowerCase().indexOf(q) >= 0); });
+    var pages = Math.max(1, Math.ceil(shown.length / PER)); page = Math.min(page, pages);
+    var box = $('list'); box.textContent = '';
+    shown.slice((page - 1) * PER, page * PER).forEach(function (x) {
+      var a = el('a', 'x-card'); a.href = 'exam.html?id=' + encodeURIComponent(x.id);
+      a.appendChild(el('span', 'x-no', '#' + x.no + (x.date === EUX.today() ? ' · Today' : ' · ' + x.date)));
+      if (x.topic) a.appendChild(el('span', 'x-tag', x.topic));
+      a.append(el('h3', '', x.title), el('p', '', x.n + ' questions'));
+      if (done[x.title]) a.appendChild(el('p', 'eu-ok', 'Last score ' + done[x.title]));
+      box.appendChild(a);
+    });
+    if (!shown.length) box.appendChild(el('p', 'eu-note', mine.length ? 'No exam matches.' : 'No exams here yet.'));
+    var pg = $('pager'); pg.textContent = '';
+    if (pages > 1) for (var p = 1; p <= pages; p++) (function (p) {
+      var b = EUX.btn('Page ' + p, 'eu-small', function () { page = p; var u = new URL(location.href); u.searchParams.set('page', p); history.replaceState(null, '', u); draw(); scrollTo(0, 0); });
+      if (p === page) b.setAttribute('aria-current', 'page'); pg.appendChild(b);
+    })(p);
+  }
+  $('q').oninput = $('topic').onchange = function () { page = 1; draw(); };
+  draw();
+});
+</script>
+</body>
+</html>

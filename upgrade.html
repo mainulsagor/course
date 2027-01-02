@@ -31,8 +31,8 @@ addEventListener('eu-ready',function(){
   function option(sel,value,text){var o=EU_el('option','',text); o.value=value; $(sel).appendChild(o)}
   plans.forEach(function(x){option('plan',x.id,x.name+' · ৳'+x.price+' · '+x.days+' days')});
   var want=new URLSearchParams(location.search).get('plan'); if(plans.some(function(x){return x.id===want})) $('plan').value=want;
-  if(p&&p.bkash) option('method','bkash','bKash'); if(p&&p.nagad) option('method','nagad','Nagad');
-  function how(){var x=plans.find(function(y){return y.id===$('plan').value}); if(x&&$('method').value) $('send').textContent='Send ৳'+x.price+' to '+p[$('method').value]+' ('+($('method').value==='bkash'?'bKash':'Nagad')+'), then fill in below.'}
+  if(p&&p.bkash) option('method','bkash','bKash'); if(p&&p.nagad) option('method','nagad','Nagad'); if(p&&p.rocket) option('method','rocket','Rocket');
+  function how(){var x=plans.find(function(y){return y.id===$('plan').value}); if(x&&$('method').value) $('send').textContent='Send ৳'+x.price+' to '+p[$('method').value]+' ('+$('method').options[$('method').selectedIndex].text+'), then fill in below.'}
   $('plan').onchange=$('method').onchange=how; how();
   if(p) $('help').textContent=p.help||'';
   $('pay').hidden=!(plans.length&&$('method').options.length);
@@ -49,7 +49,7 @@ addEventListener('eu-ready',function(){
   $('pay').onsubmit=async function(e){
     e.preventDefault(); var b=this.querySelector('button'); b.disabled=true; $('msg').textContent='';
     try{ await EU.addPayment({plan_id:$('plan').value,method:$('method').value,sender:$('sender').value.trim(),trx_id:$('trx').value.trim().toUpperCase()}); this.reset(); how(); $('state').textContent='Received. Access opens after the admin checks your payment.'; await mine(); }
-    catch(err){ $('msg').textContent=/duplicate|unique/i.test(err.message)?'This Transaction ID was already used.':err.message; }
+    catch(err){ $('msg').textContent=/duplicate|unique/i.test(err.message)?'This Transaction ID was already used.':/method_check/i.test(err.message)?'Rocket is not set up yet. The site owner must run database/update-v8.sql.':err.message; }
     b.disabled=false;
   };
   mine().catch(function(e){$('state').textContent=e.message});
